@@ -1,0 +1,140 @@
+# EcoLoop local setup guide
+
+This guide covers the current repository foundation: the Spring Boot backend,
+React/Vite frontend, and FastAPI AI service. Use three terminal windows to run
+all services together.
+
+## Prerequisites
+
+- Git
+- Java 17 and Maven 3.9+
+- Node.js 20.19+ or 22.12+, with npm
+- Python 3.11+ and pip
+- Windows PowerShell examples below; adapt paths for another shell/OS
+- MySQL 8 only when using the backend's persistent local profile
+
+Docker is optional. MySQL is required to run the backend as a standalone
+development service; backend tests use an in-memory H2 database.
+
+## Clone and prepare dependencies
+
+```powershell
+git clone https://github.com/yashbhalala2202/EcoLoop.git
+Set-Location EcoLoop
+
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r ai-service\requirements.txt
+
+Set-Location frontend
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm ci
+Set-Location ..
+```
+
+The root `.gitignore` excludes `.venv`; the frontend ignores `.env`. Keep local
+credentials and environment files out of commits.
+
+Maven downloads backend dependencies the first time you run its Maven command.
+The frontend lockfile and AI service `requirements.txt` make their installs
+reproducible.
+
+## Run the services
+
+### 1. Backend
+
+Start MySQL, create/use the `ecoloop` database, and configure credentials only
+in your local environment or ignored
+`backend\src\main\resources\application-local.properties`. For example, set
+`DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_URL` in the terminal before
+running:
+
+```powershell
+mvn -f backend\pom.xml spring-boot:run
+```
+
+Never put real credentials in tracked files.
+
+The backend tests use H2 and do not require MySQL credentials. To build and run
+those tests without starting a persistent backend server, use the commands in
+[Build and test](#build-and-test).
+
+### 2. Frontend
+
+In another terminal, from the repository root:
+
+```powershell
+Set-Location frontend
+npm run dev
+```
+
+Vite starts at `http://localhost:5173`. The `.env` file uses
+`VITE_API_BASE_URL=http://localhost:8080/api/v1`. The current frontend routes
+are placeholders for public, citizen, collector, and admin experiences.
+
+### 3. AI service
+
+In a third terminal, from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+Set-Location ai-service
+uvicorn main:app --reload
+```
+
+The service listens at `http://127.0.0.1:8000`; interactive API documentation
+is at `http://127.0.0.1:8000/docs`. `/classify`, `/severity`, and
+`/duplicate-check` currently return clearly marked mock responses, not model
+predictions.
+
+If PowerShell blocks virtual-environment activation, run Uvicorn through the
+environment directly from `ai-service`:
+
+```powershell
+..\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+## Verify the setup
+
+With the backend and frontend running, and the AI service running in its own
+terminal, from a fourth PowerShell window:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/v1/health
+Invoke-RestMethod http://localhost:8000/health
+Invoke-WebRequest http://localhost:5173 -UseBasicParsing
+Invoke-WebRequest http://localhost:8000/docs -UseBasicParsing
+```
+
+Expected results: backend and AI health endpoints return JSON with HTTP 200;
+the frontend and AI docs return HTTP 200. Open
+`http://localhost:5173/citizen/dashboard`,
+`http://localhost:5173/collector/dashboard`, and
+`http://localhost:5173/admin/dashboard` to verify the role placeholders.
+
+## Build and test
+
+Run these commands from the repository root:
+
+```powershell
+mvn -B -f backend\pom.xml verify
+
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
+
+.\.venv\Scripts\python.exe -m pytest ai-service\test_main.py -q
+```
+
+## Cross-machine setup record
+
+Both developers should follow this guide on their own machines and confirm the
+three service health checks before sprint review. Record any machine-specific
+issues here or in the sprint review notes; a successful setup on one machine
+does not verify the other developer's laptop. Each developer needs their own
+MySQL credentials to run the backend outside its H2-backed test suite.
+
+| Developer | Status |
+| --- | --- |
+| Yash | Frontend and AI service local smoke checks passed; backend Maven/H2 tests passed. Standalone backend needs configured MySQL credentials. |
+| Vihan | Pending independent setup and smoke test. |

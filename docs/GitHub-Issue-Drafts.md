@@ -153,10 +153,23 @@ Cross-test the three-service local development setup and document gaps.
 
 **Tasks**
 - [ ] Each developer sets up the other developer's modules from scratch using only the documentation.
-- [ ] Fix setup gaps and write `docs/setup.md`.
+- [x] Fix setup gaps and write `docs/setup.md`.
 
 **Acceptance criteria**
 - [ ] All three services run on both developers' machines.
+
+**Implementation delivered**
+- Added `docs/setup.md` with Windows PowerShell prerequisites, dependency installation, per-service startup, health checks, build/test commands, and secret-handling guidance.
+- Linked the local setup guide from the root README.
+- Documented that the backend standalone app requires local MySQL credentials; Maven tests use H2 without those credentials.
+- Added frontend and AI service smoke-check URLs and clarified that AI analysis routes are stubs.
+
+**Local validation**
+- [x] Maven backend verification passed; 7 tests passed, including the H2-backed health integration test.
+- [x] Frontend `npm ci` and `npm run build` passed; Vite served `/` and citizen, collector, and admin dashboard routes with HTTP 200.
+- [x] AI requirements were satisfied and all 6 tests passed; the live service health and `/docs` returned HTTP 200.
+- [ ] Backend standalone health endpoint not verified because `DB_USERNAME` and `DB_PASSWORD` are unset on this laptop.
+- [ ] Setup on the second developer's laptop is not verified; both-machine acceptance remains pending.
 
 ---
 
