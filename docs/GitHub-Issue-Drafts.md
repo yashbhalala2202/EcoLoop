@@ -100,14 +100,26 @@ Create the React frontend foundation.
 Create the initial Python AI service.
 
 **Tasks**
-- [ ] Create `ai-service` with FastAPI, Uvicorn, Pillow, NumPy, `requirements.txt`, and virtual-environment instructions.
-- [ ] Add `GET /health`.
-- [ ] Add mock `POST /classify`, `/severity`, and `/duplicate-check` endpoints.
-- [ ] Define Pydantic request/response schemas.
-- [ ] Add a Dockerfile (recommended).
+- [x] Create `ai-service` with FastAPI, Uvicorn, Pillow, NumPy, `requirements.txt`, and virtual-environment instructions.
+- [x] Add `GET /health`.
+- [x] Add mock `POST /classify`, `/severity`, and `/duplicate-check` endpoints.
+- [x] Define Pydantic request/response schemas.
+- [x] Add a Dockerfile (recommended).
 
 **Acceptance criteria**
-- [ ] `uvicorn main:app --reload` runs and `/docs` exposes the stub endpoints.
+- [x] `uvicorn main:app --reload` runs and `/docs` exposes the stub endpoints.
+
+**Implementation delivered**
+- FastAPI app with health check and mock classification, severity, and duplicate-check endpoints.
+- Validated Pydantic request/response schemas with URL, enum, coordinate, confidence, and image-count constraints.
+- Runtime/test dependencies, Windows virtual-environment instructions, Dockerfile, and `.dockerignore`.
+- Endpoint tests covering expected stub responses and invalid input rejection.
+
+**Validation**
+- [x] `.\.venv\Scripts\python.exe -m pytest ai-service\test_main.py -q` — 6 passed.
+- [x] `.\.venv\Scripts\python.exe -m pip check` — no broken requirements.
+- [x] Live service smoke test: `/health`, `/docs`, and `/openapi.json` returned HTTP 200; `/duplicate-check` returned the documented stub shape.
+- [ ] Docker image build/run (Docker Desktop daemon is not running).
 
 ### [S0-06] Add CI workflow (build and test on PR)
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 0  
