@@ -23,6 +23,12 @@ mvn -f backend/pom.xml verify
 
 Tests use an in-memory H2 database and do not require a running MySQL server. The local application profile uses MySQL and requires `DB_USERNAME` and `DB_PASSWORD`.
 
+## Database schema and migrations
+
+Flyway applies versioned SQL migrations from `src/main/resources/db/migration` before Hibernate validates the schema. `V1__init.sql` creates the initial 12 tables; `ddl-auto=validate` prevents Hibernate from silently modifying a migrated database. The test profile applies the same migration to a fresh in-memory H2 database in MySQL compatibility mode.
+
+The schema uses one `role` column on `users` (one platform role per account), a separate collector profile, and append-only EcoPoints and wallet ledgers. Task offers are represented as one task row per report/collector pair. See [the ERD](../docs/erd.png), [its editable Mermaid source](../docs/erd.mmd), and [the schema design notes](../docs/schema-v1.md).
+
 ## API security and CORS
 
 The health endpoint and OpenAPI documentation are public so local setup can be checked. Other API paths require authentication and return 401 until JWT authentication is added in the authentication sprint. CORS allows the Vite development origin `http://localhost:5173`.
