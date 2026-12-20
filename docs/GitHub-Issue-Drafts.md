@@ -128,11 +128,22 @@ Create the initial Python AI service.
 Add PR CI for each service.
 
 **Tasks**
-- [ ] Add GitHub Actions jobs for backend (`mvn -B verify`), frontend (`npm ci` and `npm run build`), and AI service (`pytest`).
-- [ ] Run workflows on PRs targeting `develop` and `main`.
+- [x] Add GitHub Actions jobs for backend (`mvn -B -f backend/pom.xml verify`), frontend (`npm ci` and `npm run build`), and AI service (`pytest`).
+- [x] Run workflows on PRs targeting `develop` and `main`.
 
 **Acceptance criteria**
 - [ ] A PR displays three passing checks.
+
+**Implementation delivered**
+- Added `.github/workflows/ci.yml` with independent backend, frontend, and AI-service jobs, toolchain setup, dependency caching, and a manual dispatch option.
+- Documented the CI checks in `docs/branching-strategy.md`.
+
+**Local validation**
+- [x] `mvn -B -f backend/pom.xml verify` — BUILD SUCCESS.
+- [x] `npm ci` and `npm run build` from `frontend` — completed successfully.
+- [x] `.\.venv\Scripts\python.exe -m pip install -r ai-service\requirements.txt` — requirements satisfied.
+- [x] `.\.venv\Scripts\python.exe -m pytest ai-service -q` — 6 passed.
+- [ ] GitHub PR checks have not run yet; the three-check acceptance criterion remains pending until this workflow runs on a PR.
 
 ### [S0-07] Cross-test foundation and write local setup guide
 **Assignee:** Vihan and Yash · **Milestone:** Sprint 0  
