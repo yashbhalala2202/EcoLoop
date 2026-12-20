@@ -84,14 +84,14 @@ Establish the initial relational schema and migration.
 Create the React frontend foundation.
 
 **Tasks**
-- [ ] Create a JavaScript Vite/React app and install Tailwind, React Router, Axios, Leaflet, and React-Leaflet.
-- [ ] Create `api`, `components`, `pages`, `layouts`, `context`, `hooks`, `routes`, and `utils` folders.
-- [ ] Configure an Axios instance using `VITE_API_BASE_URL` and add a JWT-interceptor placeholder.
-- [ ] Add empty Public, Citizen, Collector, and Admin layouts.
-- [ ] Add green eco theme tokens and reusable Button, Input, Card, Modal, Toast, and Loader components.
+- [x] Create a JavaScript Vite/React app and install Tailwind, React Router, Axios, Leaflet, and React-Leaflet.
+- [x] Create `api`, `components`, `pages`, `layouts`, `context`, `hooks`, `routes`, and `utils` folders.
+- [x] Configure an Axios instance using `VITE_API_BASE_URL` and add a JWT-interceptor placeholder.
+- [x] Add Public, Citizen, Collector, and Admin layouts with role-specific dashboard routes.
+- [x] Add green eco theme tokens and reusable Button, Input, Card, Modal, Toast, and Loader components.
 
 **Acceptance criteria**
-- [ ] `npm run dev` starts and placeholder routes render for each role.
+- [x] `npm run dev` starts and placeholder routes respond for the public, citizen, collector, and admin paths.
 
 ### [S0-05] Bootstrap FastAPI AI service
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 0  
