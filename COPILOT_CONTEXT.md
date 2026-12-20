@@ -64,6 +64,9 @@ The repository starts with no application implementation. Wait for a Sprint obje
 - `develop`: integrated development
 - `feature/*`: individual development tasks
 - `bugfix/*`: corrections
+- `hotfix/*`: urgent production fixes, branched from `main` and merged back into `develop`
+
+Use lowercase, meaningful, hyphen-separated branch names, such as `feature/user-authentication` or `bugfix/booking-validation`. Feature development must not be committed directly to `main`. See [docs/branching-strategy.md](docs/branching-strategy.md).
 
 For each task:
 
