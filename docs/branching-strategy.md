@@ -31,6 +31,13 @@ Commit with a meaningful message, push the work branch, and open a pull request 
 
 Merge both pull requests after review. This keeps both branches in sync without bypassing the review workflow.
 
+## Continuous integration
+
+Pull requests targeting `main` or `develop` run the GitHub Actions workflow in
+`.github/workflows/ci.yml`. It verifies the Spring Boot backend with Maven,
+builds the frontend from a clean npm install, and runs the AI service tests.
+The workflow can also be started manually from the Actions tab.
+
 ## Repository protection settings
 
 A repository administrator should configure branch protection (or an equivalent ruleset) for both `main` and `develop`:
