@@ -19,7 +19,7 @@ ai-service/   FastAPI image-analysis service
 docs/          Project and development documentation
 ```
 
-The service folders are being initialized sprint by sprint. See [COPILOT_CONTEXT.md](COPILOT_CONTEXT.md) for the project requirements and development conventions.
+Follow the [local setup guide](docs/setup.md) to install dependencies and run the services. See [COPILOT_CONTEXT.md](COPILOT_CONTEXT.md) for project requirements and development conventions.
 
 ## Development workflow
 
