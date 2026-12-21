@@ -259,12 +259,22 @@ Build reusable image upload support for later reporting and proof flows.
 Create the role-aware responsive app shell.
 
 **Tasks**
-- [ ] Add responsive navbar, role-based sidebar items, and landing page.
-- [ ] Add citizen, collector, and admin dashboard skeletons.
-- [ ] Add global error boundary and toast notifications.
+- [x] Add responsive navbar, role-based sidebar items, and landing page.
+- [x] Add citizen, collector, and admin dashboard skeletons.
+- [x] Add global error boundary and toast notifications.
 
 **Acceptance criteria**
-- [ ] Menus vary by role and work on mobile.
+- [x] Menus vary by role and work on mobile.
+
+**Implementation delivered**
+- Added role-specific desktop sidebars and accessible mobile navigation for citizen, collector, and admin workspaces.
+- Updated the public header and landing page with responsive navigation and account entry points.
+- Added role-specific dashboard summary and activity placeholders.
+- Added a global React error boundary and dismissible, auto-expiring toast notifications.
+
+**Verification**
+- [x] `npm --prefix frontend run lint` — passed.
+- [x] `npm --prefix frontend run build` — passed.
 
 ### [S1-07] Sprint 1 cross-testing and Postman collection
 **Assignee:** Vihan and Yash · **Milestone:** Sprint 1  
