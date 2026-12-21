@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -64,28 +65,45 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(AccountAlreadyExistsException.class)
-    public ResponseEntity<ApiErrorResponse> handleAccountAlreadyExists(
-            AccountAlreadyExistsException exception,
+    @ExceptionHandler(InvalidImageUploadException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidImageUpload(
+            InvalidImageUploadException exception,
             HttpServletRequest request
     ) {
-        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
-    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
-    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(
-            RuntimeException exception,
+    @ExceptionHandler(CloudinaryAssetNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleCloudinaryAssetNotFound(
+            CloudinaryAssetNotFoundException exception,
             HttpServletRequest request
     ) {
-        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+        return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
-            AccessDeniedException exception,
+    @ExceptionHandler(CloudinaryNotConfiguredException.class)
+    public ResponseEntity<ApiErrorResponse> handleCloudinaryNotConfigured(
+            CloudinaryNotConfiguredException exception,
             HttpServletRequest request
     ) {
-        return createResponse(HttpStatus.FORBIDDEN, "You do not have permission to access this resource.", request);
+        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(CloudinaryOperationException.class)
+    public ResponseEntity<ApiErrorResponse> handleCloudinaryOperation(
+            CloudinaryOperationException exception,
+            HttpServletRequest request
+    ) {
+        LOGGER.error("Cloudinary operation failed for path {}", request.getRequestURI(), exception);
+        return createResponse(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
+            MaxUploadSizeExceededException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Image files must be 5 MB or smaller.", request);
     }
 
     @ExceptionHandler(Exception.class)

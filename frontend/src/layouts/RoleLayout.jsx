@@ -1,26 +1,8 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
-import Button from '../components/Button'
 
 function RoleLayout({ links, role }) {
-  const { user, logout } = useAuth()
-  const [loggingOut, setLoggingOut] = useState(false)
-  const [logoutError, setLogoutError] = useState('')
-  const navigate = useNavigate()
-
-  async function handleLogout() {
-    setLoggingOut(true)
-    setLogoutError('')
-    try {
-      await logout()
-      navigate('/', { replace: true })
-    } catch {
-      setLogoutError('Your local session was cleared, but the server could not confirm sign-out.')
-    } finally {
-      setLoggingOut(false)
-    }
-  }
+  const { user } = useAuth()
 
   return (
     <div className="role-layout">
@@ -52,14 +34,6 @@ function RoleLayout({ links, role }) {
               </span>
             )}
             <span>{user.fullName}</span>
-            <Button
-              className="min-h-9 px-3"
-              disabled={loggingOut}
-              onClick={handleLogout}
-              variant="plain"
-            >
-              {loggingOut ? 'Signing out…' : 'Sign out'}
-            </Button>
           </div>
         )}
       </header>
