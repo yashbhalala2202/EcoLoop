@@ -150,47 +150,6 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(InvalidImageUploadException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidImageUpload(
-            InvalidImageUploadException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(CloudinaryAssetNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleCloudinaryAssetNotFound(
-            CloudinaryAssetNotFoundException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(CloudinaryNotConfiguredException.class)
-    public ResponseEntity<ApiErrorResponse> handleCloudinaryNotConfigured(
-            CloudinaryNotConfiguredException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(CloudinaryOperationException.class)
-    public ResponseEntity<ApiErrorResponse> handleCloudinaryOperation(
-            CloudinaryOperationException exception,
-            HttpServletRequest request
-    ) {
-        LOGGER.error("Cloudinary operation failed for path {}", request.getRequestURI(), exception);
-        return createResponse(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<ApiErrorResponse> handleMaxUploadSize(
-            MaxUploadSizeExceededException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Image files must be 5 MB or smaller.", request);
-    }
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(
             Exception exception,
