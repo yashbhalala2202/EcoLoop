@@ -27,7 +27,8 @@ class SchemaMigrationIntegrationTest {
             "WALLET_TRANSACTIONS",
             "PAYMENTS",
             "NOTIFICATIONS",
-            "COMPLAINTS"
+            "COMPLAINTS",
+            "REFRESH_TOKENS"
     );
 
     @Autowired
@@ -40,7 +41,7 @@ class SchemaMigrationIntegrationTest {
     void flywayAppliesAllMigrationsToAFreshDatabase() {
         assertThat(flyway.info().applied())
                 .extracting(migration -> migration.getVersion().getVersion())
-                .containsExactly("1", "2");
+                .containsExactly("1", "2", "3");
         V1_TABLES.forEach(this::assertTableExists);
         assertColumnExists("USERS", "ADDRESS");
         assertColumnExists("USERS", "CITY");

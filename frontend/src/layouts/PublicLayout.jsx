@@ -18,8 +18,11 @@ function PublicLayout() {
           <Link className="text-sm font-semibold text-slate-600" to="/admin">
             Admin
           </Link>
-          <Button className="min-h-10 px-4" variant="secondary">
+          <Button as={Link} className="min-h-10 px-4" to="/login" variant="secondary">
             Sign in
+          </Button>
+          <Button as={Link} className="min-h-10 px-4" to="/register">
+            Create account
           </Button>
         </nav>
       </header>

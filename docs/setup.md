@@ -44,9 +44,26 @@ reproducible.
 
 Start MySQL, create/use the `ecoloop` database, and configure credentials only
 in your local environment or ignored
-`backend\src\main\resources\application-local.properties`. For example, set
-`DB_USERNAME`, `DB_PASSWORD`, and optionally `DB_URL` in the terminal before
-running:
+`backend\src\main\resources\application-local.properties`. Set `DB_USERNAME`,
+`DB_PASSWORD`, `JWT_SECRET`, and optionally `DB_URL` in the IntelliJ run
+configuration environment variables. Generate a private 32-byte JWT secret in
+PowerShell and copy its Base64 output directly into the run configuration (do
+not share or commit it):
+
+```powershell
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$bytes = New-Object byte[] 32
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Set `AUTH_COOKIE_SECURE=false` for local HTTP development. Set it to `true`
+behind HTTPS in a deployed environment.
+
+The backend uses 15-minute signed access tokens and a 7-day refresh cookie. The
+refresh token is HttpOnly, stored hashed in the database, and rotated on use.
+Flyway applies the V1-V3 migrations automatically.
 
 ```powershell
 mvn -f backend\pom.xml spring-boot:run
@@ -68,8 +85,8 @@ npm run dev
 ```
 
 Vite starts at `http://localhost:5173`. The `.env` file uses
-`VITE_API_BASE_URL=http://localhost:8080/api/v1`. The current frontend routes
-are placeholders for public, citizen, collector, and admin experiences.
+`VITE_API_BASE_URL=http://localhost:8080/api/v1`. Registration and login are functional; the citizen, collector, and admin
+workspace pages remain in-progress sprint features.
 
 ### 3. AI service
 
@@ -136,5 +153,5 @@ MySQL credentials to run the backend outside its H2-backed test suite.
 
 | Developer | Status |
 | --- | --- |
-| Yash | Frontend and AI service local smoke checks passed; backend Maven/H2 tests passed. Standalone backend needs configured MySQL credentials. |
+| Yash | Frontend and AI service local smoke checks passed; backend Maven/H2 tests passed. Standalone backend needs configured MySQL credentials and a private `JWT_SECRET`. |
 | Vihan | Pending independent setup and smoke test. |

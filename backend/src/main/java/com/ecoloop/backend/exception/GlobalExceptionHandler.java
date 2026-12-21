@@ -63,6 +63,22 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(AccountAlreadyExistsException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccountAlreadyExists(
+            AccountAlreadyExistsException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(
+            RuntimeException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(
             Exception exception,
