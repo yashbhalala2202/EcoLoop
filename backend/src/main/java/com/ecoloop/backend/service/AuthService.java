@@ -1,13 +1,9 @@
 package com.ecoloop.backend.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 
 import com.ecoloop.backend.dto.AuthResponse;
 import com.ecoloop.backend.dto.AuthenticatedUserResponse;
@@ -138,13 +134,7 @@ public class AuthService {
     }
 
     private String hashToken(String rawToken) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(rawToken.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is required by the Java runtime.", exception);
-        }
+        return TokenHasher.sha256Hex(rawToken);
     }
 
     private AuthenticatedUserResponse toAuthenticatedUser(UserProfile user) {

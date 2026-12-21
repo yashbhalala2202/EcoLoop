@@ -72,7 +72,21 @@ needed. Regular public registration accepts only citizen and collector roles.
 
 The backend uses 15-minute signed access tokens and a 7-day refresh cookie. The
 refresh token is HttpOnly, stored hashed in the database, and rotated on use.
-Flyway applies the V1-V3 migrations automatically.
+Flyway applies the V1-V4 migrations automatically.
+
+Password reset tokens are random, stored only as SHA-256 hashes, expire after
+15 minutes, and are single-use. In the `local`, `dev`, and `test` profiles the
+backend logs the reset link; set `app.auth.password-reset.frontend-url` (or
+`APP_AUTH_PASSWORD_RESET_FRONTEND_URL`) if the frontend is not at
+`http://localhost:5173`. Reset links are never logged outside those profiles.
+SMTP delivery is not configured yet, so password-reset requests in other
+profiles return HTTP 503 until an email delivery provider is added. Do not
+enable reset-link logging in production.
+
+`PUT /api/v1/users/me/password` requires the current password and an access
+token. It revokes all active refresh sessions, clears the current refresh
+cookie, and requires signing in again. A password reset also revokes all refresh
+sessions; existing access tokens remain valid until their 15-minute expiry.
 
 ```powershell
 mvn -f backend\pom.xml spring-boot:run

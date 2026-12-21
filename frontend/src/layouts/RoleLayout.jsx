@@ -39,11 +39,6 @@ function RoleLayout({ links, role }) {
       </header>
       <main className="role-main">
         <p className="eyebrow">{role} workspace</p>
-        {logoutError && (
-          <p className="my-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
-            {logoutError}
-          </p>
-        )}
         <Outlet />
       </main>
     </div>
