@@ -6,6 +6,7 @@ import com.ecoloop.backend.service.UserProfileService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,12 +25,14 @@ public class UserProfileController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('CITIZEN', 'COLLECTOR', 'ADMIN')")
     public UserProfileResponse getMyProfile(Authentication authentication) {
         return userProfileService.getMyProfile(authentication.getName());
     }
 
     @PutMapping
     @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyRole('CITIZEN', 'COLLECTOR', 'ADMIN')")
     public UserProfileResponse updateMyProfile(
             Authentication authentication,
             @Valid @RequestBody UpdateUserProfileRequest request

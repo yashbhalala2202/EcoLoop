@@ -61,6 +61,15 @@ $rng.Dispose()
 Set `AUTH_COOKIE_SECURE=false` for local HTTP development. Set it to `true`
 behind HTTPS in a deployed environment.
 
+To create the initial admin account, configure these additional IntelliJ
+environment variables: `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`,
+`ADMIN_PASSWORD`, and optionally `ADMIN_FULL_NAME`. The password must meet the
+same strength requirements as a user password. The app creates the account
+only when that email is unused; if the email belongs to a non-admin account,
+startup fails rather than silently elevating its privileges. Keep the admin
+password private and disable bootstrap after initial setup if it is no longer
+needed. Regular public registration accepts only citizen and collector roles.
+
 The backend uses 15-minute signed access tokens and a 7-day refresh cookie. The
 refresh token is HttpOnly, stored hashed in the database, and rotated on use.
 Flyway applies the V1-V3 migrations automatically.

@@ -9,6 +9,11 @@ import LoginPage from '../pages/LoginPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from '../pages/RegisterPage'
+import ForbiddenPage from '../pages/ForbiddenPage'
+import UnauthorizedPage from '../pages/UnauthorizedPage'
+import DashboardRedirect from './DashboardRedirect'
+import ProtectedRoute from './ProtectedRoute'
+import RoleRoute from './RoleRoute'
 
 function AppRoutes() {
   return (
@@ -17,33 +22,40 @@ function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/401" element={<UnauthorizedPage />} />
+        <Route path="/403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="/citizen" element={<CitizenLayout />}>
-        <Route index element={<DashboardPage role="Citizen" />} />
-        <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
-        <Route path="reports" element={<DashboardPage role="Citizen" section="My reports" />} />
-        <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="*" element={<NotFoundPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<RoleRoute allowedRoles={['CITIZEN']} />}>
+          <Route path="/citizen" element={<CitizenLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
+            <Route path="reports" element={<DashboardPage role="Citizen" section="My reports" />} />
+            <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
+        </Route>
+        <Route element={<RoleRoute allowedRoles={['COLLECTOR']} />}>
+          <Route path="/collector" element={<CollectorLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage role="Collector" />} />
+            <Route path="tasks" element={<DashboardPage role="Collector" section="Nearby tasks" />} />
+            <Route path="earnings" element={<DashboardPage role="Collector" section="My earnings" />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
+        </Route>
+        <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage role="Admin" />} />
+            <Route path="reports" element={<DashboardPage role="Admin" section="Reports" />} />
+            <Route path="users" element={<DashboardPage role="Admin" section="Users" />} />
+            <Route path="analytics" element={<DashboardPage role="Admin" section="Analytics" />} />
+          </Route>
+        </Route>
       </Route>
-      <Route path="/collector" element={<CollectorLayout />}>
-        <Route index element={<DashboardPage role="Collector" />} />
-        <Route path="dashboard" element={<DashboardPage role="Collector" />} />
-        <Route path="tasks" element={<DashboardPage role="Collector" section="Nearby tasks" />} />
-        <Route path="earnings" element={<DashboardPage role="Collector" section="My earnings" />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<DashboardPage role="Admin" />} />
-        <Route path="dashboard" element={<DashboardPage role="Admin" />} />
-        <Route path="reports" element={<DashboardPage role="Admin" section="Reports" />} />
-        <Route path="users" element={<DashboardPage role="Admin" section="Users" />} />
-        <Route path="analytics" element={<DashboardPage role="Admin" section="Analytics" />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-      <Route path="/dashboard" element={<Navigate to="/" replace />} />
+      <Route path="/dashboard" element={<DashboardRedirect />} />
     </Routes>
   )
 }

@@ -15,6 +15,8 @@ The committed `application.properties` contains local defaults and environment-v
 
 Registration and login are available under `/api/v1/auth`. Access JWTs expire after 15 minutes; refresh tokens last 7 days, are sent only as an HttpOnly cookie, and are stored hashed and rotated by the server.
 
+Role-based route protection is enabled for `/api/v1/citizen/**`, `/api/v1/collector/**`, and `/api/v1/admin/**`. To seed an initial admin, explicitly set `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local run configuration. Public registration cannot create admin users. See [the setup guide](../docs/setup.md) for details.
+
 ## Build and test
 
 From the repository root:

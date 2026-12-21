@@ -46,7 +46,7 @@ class UserProfileApiIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "asha@example.com")
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
     void getMeReturnsAuthenticatedUsersProfileWithoutSecrets() throws Exception {
         mockMvc.perform(get("/api/v1/users/me"))
                 .andExpect(status().isOk())
@@ -56,7 +56,7 @@ class UserProfileApiIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "asha@example.com")
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
     void putMePersistsProfileFieldsAndDoesNotAllowEmailChanges() throws Exception {
         mockMvc.perform(put("/api/v1/users/me")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -90,7 +90,15 @@ class UserProfileApiIntegrationTest {
     }
 
     @Test
-    @WithMockUser(username = "asha@example.com")
+    @WithMockUser(username = "unrecognized-role@example.com", roles = "OTHER")
+    void profileEndpointReturnsForbiddenForUnsupportedRoles() throws Exception {
+        mockMvc.perform(get("/api/v1/users/me"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
+
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
     void updateRejectsInvalidPhoneAndAvatarUrls() throws Exception {
         mockMvc.perform(put("/api/v1/users/me")
                         .contentType(MediaType.APPLICATION_JSON)
