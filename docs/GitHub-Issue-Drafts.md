@@ -244,13 +244,13 @@ Allow users to view and edit their profile (FR-USER-01).
 Build reusable image upload support for later reporting and proof flows.
 
 **Tasks**
-- [ ] Implement `CloudinaryService` upload/delete operations configured through environment variables.
-- [ ] Add `POST /api/v1/uploads/image` for multipart uploads, max 5 MB, jpg/png/webp only.
-- [ ] Build reusable ImageUploader with preview, multiple files, progress, and remove controls.
+- [x] Implement `CloudinaryService` upload/delete operations configured through environment variables.
+- [x] Add `POST /api/v1/uploads/image` for multipart uploads, max 5 MB, jpg/png/webp only.
+- [x] Build reusable ImageUploader with preview, multiple files, progress, and remove controls.
 
 **Acceptance criteria**
-- [ ] Invalid type/oversized files are rejected with a clear message.
-- [ ] Successful uploads return secure URL and public ID.
+- [x] Invalid type/oversized files are rejected with a clear message.
+- [x] Successful uploads return secure URL and public ID.
 
 ### [S1-06] App shell: navbar, sidebar, dashboards skeleton and toasts
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 1  

@@ -58,6 +58,25 @@ The backend tests use H2 and do not require MySQL credentials. To build and run
 those tests without starting a persistent backend server, use the commands in
 [Build and test](#build-and-test).
 
+#### Cloudinary image uploads
+
+Image uploads require a Cloudinary account. Set `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend process
+environment, or map them in the ignored
+`backend\src\main\resources\application-local.properties`. Never add real
+credentials to tracked files or prefix these variables with `VITE_`.
+
+The backend downloads the Cloudinary Java SDK through Maven. The authenticated
+`POST /api/v1/uploads/image` endpoint accepts a multipart field named `file`
+with one JPG, PNG, or WebP image up to 5 MB. It returns `secureUrl` and
+`publicId`. The matching authenticated `DELETE /api/v1/uploads/image?publicId=...`
+deletes only an image uploaded by the current account. The frontend's reusable
+`ImageUploader` supports selecting multiple files and uploads them one at a
+time.
+
+Without all three Cloudinary variables, the backend still starts, but upload
+requests return HTTP 503 with a configuration message.
+
 ### 2. Frontend
 
 In another terminal, from the repository root:
