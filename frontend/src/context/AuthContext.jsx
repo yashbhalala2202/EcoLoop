@@ -64,9 +64,15 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  const clearSession = useCallback(() => {
+    setAccessToken(null)
+    setUser(null)
+    setError('')
+  }, [])
+
   const value = useMemo(
-    () => ({ user, loading, error, setError, login, register, logout }),
-    [user, loading, error, login, register, logout],
+    () => ({ user, loading, error, setError, login, register, logout, clearSession }),
+    [user, loading, error, login, register, logout, clearSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

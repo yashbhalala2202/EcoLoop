@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import Input from '../components/Input'
@@ -136,10 +137,17 @@ function ProfilePage() {
 
   return (
     <>
-      <h1>My profile</h1>
-      <p className="muted-copy">
-        Keep your contact details and profile image up to date.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1>My profile</h1>
+          <p className="muted-copy">
+            Keep your contact details and profile image up to date.
+          </p>
+        </div>
+        <Button as={Link} to="/change-password" variant="secondary">
+          Change password
+        </Button>
+      </div>
       {errorMessage && (
         <Toast className="mt-6" type="error">
           {errorMessage}

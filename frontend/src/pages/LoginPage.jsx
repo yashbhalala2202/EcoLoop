@@ -44,6 +44,11 @@ function LoginPage() {
         <p className="eyebrow">Welcome back</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Sign in to EcoLoop</h1>
         <p className="muted-copy mt-3 text-sm">Use your citizen or collector account.</p>
+        {location.state?.notice && (
+          <p className="mt-5 rounded-xl bg-eco-50 p-3 text-sm text-eco-700" role="status">
+            {location.state.notice}
+          </p>
+        )}
         {(formError || sessionError) && (
           <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
             {formError || sessionError}
@@ -78,6 +83,11 @@ function LoginPage() {
             to="/register"
           >
             Create an account
+          </Link>
+        </p>
+        <p className="mt-3 text-center text-sm">
+          <Link className="font-semibold text-eco-700 underline" to="/forgot-password">
+            Forgot your password?
           </Link>
         </p>
       </section>

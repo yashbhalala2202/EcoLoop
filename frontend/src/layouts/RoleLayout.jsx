@@ -4,6 +4,10 @@ import useAuth from '../hooks/useAuth'
 function RoleLayout({ links, role }) {
   const { user } = useAuth()
 
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
   return (
     <div className="role-layout">
       <header className="role-header">
@@ -35,17 +39,51 @@ function RoleLayout({ links, role }) {
             )}
             <span>{user.fullName}</span>
           </div>
-        )}
+          <button
+            className="role-signout"
+            onClick={handleLogout}
+            type="button"
+          >
+            Sign out
+          </button>
+        </div>
       </header>
-      <main className="role-main">
-        <p className="eyebrow">{role} workspace</p>
-        {logoutError && (
-          <p className="my-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
-            {logoutError}
-          </p>
+
+      <div className="role-layout-body">
+        {menuOpen && (
+          <button
+            aria-label="Close navigation menu"
+            className="role-nav-backdrop"
+            onClick={closeMenu}
+            type="button"
+          />
         )}
-        <Outlet />
-      </main>
+        <aside
+          className={`role-sidebar${menuOpen ? ' is-open' : ''}`}
+          id="role-sidebar"
+        >
+          <p className="role-sidebar-heading">{role} workspace</p>
+          <nav aria-label={`${role} navigation`} className="role-sidebar-nav">
+            {links.map((link) => (
+              <NavLink
+                className={({ isActive }) =>
+                  `role-nav-link${isActive ? ' is-active' : ''}`
+                }
+                key={link.to}
+                onClick={closeMenu}
+                to={link.to}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        </aside>
+
+        <main className="role-main">
+          <p className="eyebrow">{role} workspace</p>
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

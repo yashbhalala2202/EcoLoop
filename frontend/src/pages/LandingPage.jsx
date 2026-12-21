@@ -12,12 +12,35 @@ function LandingPage() {
           reporting, cleanup, and progress easier to follow.
         </p>
         <div className="hero-actions">
-          <Button as={Link} to="/citizen">
-            Explore citizen view
+          <Button as={Link} to="/register">
+            Join EcoLoop
           </Button>
-          <Button as={Link} to="/collector" variant="secondary">
-            Explore collector view
+          <Button as={Link} to="/login" variant="secondary">
+            Sign in
           </Button>
+        </div>
+      </section>
+      <section aria-labelledby="how-it-works" className="landing-features">
+        <div className="landing-section-heading">
+          <p className="eyebrow">Built for local action</p>
+          <h2 id="how-it-works">A clearer path from report to cleanup.</h2>
+        </div>
+        <div className="landing-feature-grid">
+          <article className="landing-feature-card">
+            <span aria-hidden="true" className="landing-feature-number">01</span>
+            <h3>Report waste</h3>
+            <p>Share a location and details so your community can respond.</p>
+          </article>
+          <article className="landing-feature-card">
+            <span aria-hidden="true" className="landing-feature-number">02</span>
+            <h3>Coordinate a cleanup</h3>
+            <p>Connect reports with local collectors and track the next steps.</p>
+          </article>
+          <article className="landing-feature-card">
+            <span aria-hidden="true" className="landing-feature-number">03</span>
+            <h3>See the impact</h3>
+            <p>Follow progress and celebrate cleaner neighborhoods together.</p>
+          </article>
         </div>
       </section>
     </main>

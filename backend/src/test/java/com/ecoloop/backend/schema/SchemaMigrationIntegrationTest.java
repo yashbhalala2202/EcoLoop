@@ -15,7 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 @ActiveProfiles("test")
 class SchemaMigrationIntegrationTest {
 
-    private static final List<String> V1_TABLES = List.of(
+    private static final List<String> MIGRATED_TABLES = List.of(
             "USERS",
             "COLLECTOR_PROFILES",
             "WASTE_REPORTS",
@@ -28,7 +28,8 @@ class SchemaMigrationIntegrationTest {
             "PAYMENTS",
             "NOTIFICATIONS",
             "COMPLAINTS",
-            "REFRESH_TOKENS"
+            "REFRESH_TOKENS",
+            "PASSWORD_RESET_TOKENS"
     );
 
     @Autowired
@@ -41,8 +42,8 @@ class SchemaMigrationIntegrationTest {
     void flywayAppliesAllMigrationsToAFreshDatabase() {
         assertThat(flyway.info().applied())
                 .extracting(migration -> migration.getVersion().getVersion())
-                .containsExactly("1", "2", "3");
-        V1_TABLES.forEach(this::assertTableExists);
+                .containsExactly("1", "2", "3", "4");
+        MIGRATED_TABLES.forEach(this::assertTableExists);
         assertColumnExists("USERS", "ADDRESS");
         assertColumnExists("USERS", "CITY");
         assertColumnExists("USERS", "AVATAR_URL");
