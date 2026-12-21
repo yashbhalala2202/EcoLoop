@@ -9,13 +9,10 @@ function RoleLayout({ links, role }) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const profileLink = links.find((link) => link.to.endsWith('/profile'))
-  const avatar = user?.avatarUrl ? (
-    <img alt="" src={user.avatarUrl} />
-  ) : (
-    <span aria-hidden="true">
-      {(user?.fullName ?? user?.email ?? role).charAt(0).toUpperCase()}
-    </span>
-  )
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
 
   async function handleLogout() {
     try {
@@ -28,9 +25,13 @@ function RoleLayout({ links, role }) {
     }
   }
 
-  function closeMenu() {
-    setMenuOpen(false)
-  }
+  const avatar = user?.avatarUrl ? (
+    <img alt="" src={user.avatarUrl} />
+  ) : (
+    <span aria-hidden="true">
+      {(user?.fullName ?? user?.email ?? role).charAt(0).toUpperCase()}
+    </span>
+  )
 
   return (
     <div className="role-layout">

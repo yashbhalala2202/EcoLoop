@@ -65,46 +65,6 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(ProfilePhoneAlreadyInUseException.class)
-    public ResponseEntity<ApiErrorResponse> handleProfilePhoneConflict(
-            ProfilePhoneAlreadyInUseException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
-    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(
-            RuntimeException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
-            AccessDeniedException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.FORBIDDEN, "You do not have permission to access this resource.", request);
-    }
-
-    @ExceptionHandler(InvalidPasswordResetTokenException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidPasswordResetToken(
-            InvalidPasswordResetTokenException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
-    }
-
-    @ExceptionHandler(PasswordResetDeliveryUnavailableException.class)
-    public ResponseEntity<ApiErrorResponse> handlePasswordResetDeliveryUnavailable(
-            PasswordResetDeliveryUnavailableException exception,
-            HttpServletRequest request
-    ) {
-        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
-    }
-
     @ExceptionHandler(InvalidImageUploadException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidImageUpload(
             InvalidImageUploadException exception,
@@ -144,6 +104,50 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return createResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Image files must be 5 MB or smaller.", request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+            AccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(
+                HttpStatus.FORBIDDEN,
+                "You do not have permission to access this resource.",
+                request
+        );
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidCredentials(
+            InvalidCredentialsException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRefreshToken(
+            InvalidRefreshTokenException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidPasswordResetTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidPasswordResetToken(
+            InvalidPasswordResetTokenException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(PasswordResetDeliveryUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handlePasswordResetDeliveryUnavailable(
+            PasswordResetDeliveryUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request);
     }
 
     @ExceptionHandler(Exception.class)

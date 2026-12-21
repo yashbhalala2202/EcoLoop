@@ -117,34 +117,6 @@ time.
 Without all three Cloudinary variables, the backend still starts, but upload
 requests return HTTP 503 with a configuration message.
 
-#### Postman cross-testing
-
-Import `docs\postman\EcoLoop.postman_collection.json` and
-`docs\postman\EcoLoop Local.postman_environment.json` into Postman, then select
-the **EcoLoop Local** environment. The environment contains only localhost
-settings and disposable test values; never export real access tokens, reset
-tokens, database credentials, or Cloudinary credentials into the repository.
-
-With the backend running on the local profile:
-
-1. Run the Authentication requests in order. Registration generates a fresh
-   test email and phone; Postman stores the returned access token and refresh
-   cookie automatically.
-2. After **Request password reset**, copy the token from the backend's
-   development reset-link log into the environment's `resetToken` variable,
-   then run **Reset password** and **Sign in after password reset**.
-3. Run **Refresh access token**, **Log out**, then the User profile requests.
-   The password-change request uses the environment's reset password as the
-   current password and changes it to `changeNewPassword`.
-4. To test image upload/deletion, configure Cloudinary only in the backend's
-   private local configuration, select a JPG, PNG, or WebP file in **Upload
-   image**, then run **Delete my uploaded image**. Without Cloudinary settings,
-   upload returns HTTP 503; backend integration tests cover the endpoint with a
-   mocked Cloudinary service.
-
-The collection's scripts assert expected HTTP statuses and response fields.
-Postman desktop is available from [postman.com/downloads](https://www.postman.com/downloads/).
-
 ### 2. Frontend
 
 In another terminal, from the repository root:

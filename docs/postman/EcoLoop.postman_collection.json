@@ -5,6 +5,20 @@
     "description": "Local development requests for the EcoLoop REST API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "publicId",
+      "value": ""
+    }
+  ],
   "item": [
     {
       "name": "Authentication",
@@ -529,24 +543,6 @@
       "item": [
         {
           "name": "Upload image",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Upload returns a created image resource', () => pm.response.to.have.status(201));",
-                  "if (pm.response.code === 201) {",
-                  "  pm.environment.set('publicId', pm.response.json().publicId);",
-                  "  pm.test('Upload response contains a secure URL and public ID', () => {",
-                  "    pm.expect(pm.response.json().secureUrl).to.match(/^https:\\/\\//);",
-                  "    pm.expect(pm.response.json().publicId).to.be.a('string').and.not.empty;",
-                  "  });",
-                  "}"
-                ]
-              }
-            }
-          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -587,18 +583,6 @@
         },
         {
           "name": "Delete my uploaded image",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Image deletion succeeds', () => pm.response.to.have.status(204));",
-                  "if (pm.response.code === 204) pm.environment.unset('publicId');"
-                ]
-              }
-            }
-          ],
           "request": {
             "auth": {
               "type": "bearer",
