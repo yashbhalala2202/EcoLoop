@@ -27,7 +27,8 @@ class SchemaMigrationIntegrationTest {
             "WALLET_TRANSACTIONS",
             "PAYMENTS",
             "NOTIFICATIONS",
-            "COMPLAINTS"
+            "COMPLAINTS",
+            "REFRESH_TOKENS"
     );
 
     @Autowired

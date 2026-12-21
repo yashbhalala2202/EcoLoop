@@ -23,19 +23,19 @@ Follow the [local setup guide](docs/setup.md) to install dependencies and run th
 
 ## Development workflow
 
-We use `main` for stable, production-ready releases and `develop` to integrate sprint work. All work is done on a named branch and submitted as a pull request; do not commit feature development directly to `main`.
+We use `main` as the reviewed integration and stable release branch. New work branches from `main` and returns to `main` through a reviewed pull request; never push feature commits directly to it. `develop` is retained for earlier Sprint 0 history but is no longer the target for new work.
 
 | Branch | Purpose | Branch from | Pull request target |
 | --- | --- | --- | --- |
-| `main` | Stable, production-ready releases | — | — |
-| `develop` | Integrated development work | `main` | — |
-| `feature/<short-description>` | New features | `develop` | `develop` |
-| `bugfix/<short-description>` | Bug fixes | `develop` | `develop` |
-| `hotfix/<short-description>` | Urgent production fixes | `main` | `main`, then merge the fix into `develop` |
+| `main` | Reviewed integration and stable releases | — | — |
+| `develop` | Legacy branch for previously integrated work | — | Not used for new work |
+| `feature/<short-description>` | New features | `main` | `main` |
+| `bugfix/<short-description>` | Bug fixes | `main` | `main` |
+| `hotfix/<short-description>` | Urgent production fixes | `main` | `main` |
 
 Examples: `feature/user-authentication`, `feature/equipment-listing`, `bugfix/booking-validation`, `hotfix/payment-timeout`.
 
-Use lowercase, hyphen-separated names that describe the work. Pull the latest base branch before creating a work branch. Have the other developer review and approve each pull request before merging. See [docs/branching-strategy.md](docs/branching-strategy.md) for commands and repository protection settings.
+Use lowercase, hyphen-separated names that describe the work. Pull the latest `main` before creating a work branch. Have the other developer review and approve each pull request before merging. See [docs/branching-strategy.md](docs/branching-strategy.md) for commands and repository protection settings.
 
 ## Issue and pull request workflow
 

@@ -5,6 +5,7 @@ import CollectorLayout from '../layouts/CollectorLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import DashboardPage from '../pages/DashboardPage'
 import LandingPage from '../pages/LandingPage'
+import LoginPage from '../pages/LoginPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ProfilePage from '../pages/ProfilePage'
 
@@ -13,6 +14,10 @@ function AppRoutes() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/401" element={<UnauthorizedPage />} />
+        <Route path="/403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/citizen" element={<CitizenLayout />}>
@@ -39,7 +44,7 @@ function AppRoutes() {
         <Route path="analytics" element={<DashboardPage role="Admin" section="Analytics" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="/dashboard" element={<Navigate to="/" replace />} />
+      <Route path="/dashboard" element={<DashboardRedirect />} />
     </Routes>
   )
 }
