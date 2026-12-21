@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import Input from '../components/Input'
 import useAuth from '../hooks/useAuth'
@@ -10,6 +10,7 @@ function dashboardPath(role) {
 
 function LoginPage() {
   const { login, user, loading, error: sessionError, setError } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,7 +28,7 @@ function LoginPage() {
     setError('')
     try {
       const user = await login({ email, password })
-      navigate(dashboardPath(user.role), { replace: true })
+      navigate(location.state?.from?.pathname || dashboardPath(user.role), { replace: true })
     } catch (requestError) {
       setFormError(
         requestError.response?.data?.message || 'Sign in failed. Check your details and try again.',
@@ -71,7 +72,11 @@ function LoginPage() {
         </form>
         <p className="mt-6 text-center text-sm text-slate-600">
           New to EcoLoop?{' '}
-          <Link className="font-semibold text-eco-700 underline" to="/register">
+          <Link
+            className="font-semibold text-eco-700 underline"
+            state={location.state}
+            to="/register"
+          >
             Create an account
           </Link>
         </p>
