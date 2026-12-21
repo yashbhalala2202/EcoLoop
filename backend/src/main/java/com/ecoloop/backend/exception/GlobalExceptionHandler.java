@@ -47,6 +47,22 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.NOT_FOUND, "The requested resource was not found.", request);
     }
 
+    @ExceptionHandler(UserProfileNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserProfileNotFound(
+            UserProfileNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProfilePhoneAlreadyInUseException.class)
+    public ResponseEntity<ApiErrorResponse> handleProfilePhoneConflict(
+            ProfilePhoneAlreadyInUseException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpected(
             Exception exception,

@@ -6,6 +6,7 @@ import PublicLayout from '../layouts/PublicLayout'
 import DashboardPage from '../pages/DashboardPage'
 import LandingPage from '../pages/LandingPage'
 import NotFoundPage from '../pages/NotFoundPage'
+import ProfilePage from '../pages/ProfilePage'
 
 function AppRoutes() {
   return (
@@ -19,7 +20,7 @@ function AppRoutes() {
         <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
         <Route path="reports" element={<DashboardPage role="Citizen" section="My reports" />} />
         <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
-        <Route path="profile" element={<DashboardPage role="Citizen" section="Profile" />} />
+        <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/collector" element={<CollectorLayout />}>
@@ -27,7 +28,7 @@ function AppRoutes() {
         <Route path="dashboard" element={<DashboardPage role="Collector" />} />
         <Route path="tasks" element={<DashboardPage role="Collector" section="Nearby tasks" />} />
         <Route path="earnings" element={<DashboardPage role="Collector" section="My earnings" />} />
-        <Route path="profile" element={<DashboardPage role="Collector" section="Profile" />} />
+        <Route path="profile" element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/admin" element={<AdminLayout />}>

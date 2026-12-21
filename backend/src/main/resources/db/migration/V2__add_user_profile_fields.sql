@@ -1,0 +1,8 @@
+ALTER TABLE users
+    ADD COLUMN address VARCHAR(500);
+
+ALTER TABLE users
+    ADD COLUMN city VARCHAR(100);
+
+ALTER TABLE users
+    ADD COLUMN avatar_url VARCHAR(2048);
