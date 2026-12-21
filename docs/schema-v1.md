@@ -1,6 +1,6 @@
 # EcoLoop Database Schema v1
 
-The schema is managed by Flyway. `backend/src/main/resources/db/migration/V1__init.sql` is the authoritative initial migration; applied migrations must not be edited later. Future schema changes belong in new, sequentially numbered migrations. The migration targets MySQL 8.0.16 or newer (for enforced `CHECK` constraints).
+The schema is managed by Flyway. `backend/src/main/resources/db/migration/V1__init.sql` is the authoritative initial migration; applied migrations must not be edited later. Future schema changes belong in new, sequentially numbered migrations. V3 adds `refresh_tokens`, storing only SHA-256 token hashes with expiry and revocation timestamps. The migration targets MySQL 8.0.16 or newer (for enforced `CHECK` constraints).
 
 ## Tables
 

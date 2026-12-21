@@ -60,17 +60,17 @@ The repository starts with no application implementation. Wait for a Sprint obje
 
 ## GitHub Workflow
 
-- `main`: stable releases
-- `develop`: integrated development
+- `main`: reviewed integration and stable releases
+- `develop`: legacy Sprint 0 integration branch; do not target new work here
 - `feature/*`: individual development tasks
 - `bugfix/*`: corrections
-- `hotfix/*`: urgent production fixes, branched from `main` and merged back into `develop`
+- `hotfix/*`: urgent production fixes, branched from `main`
 
-Use lowercase, meaningful, hyphen-separated branch names, such as `feature/user-authentication` or `bugfix/booking-validation`. Feature development must not be committed directly to `main`. See [docs/branching-strategy.md](docs/branching-strategy.md).
+Use lowercase, meaningful, hyphen-separated branch names, such as `feature/user-authentication` or `bugfix/booking-validation`. All feature, bugfix, and hotfix pull requests target `main`; never push feature commits directly to it. See [docs/branching-strategy.md](docs/branching-strategy.md).
 
 For each task:
 
-1. Pull the latest `develop`.
+1. Pull the latest `main`.
 2. Create a feature branch.
 3. Implement the assigned work.
 4. Run tests.
@@ -78,7 +78,7 @@ For each task:
 6. Push the branch.
 7. Create a pull request.
 8. Obtain review from the other developer.
-9. Merge into `develop` only after approval.
+9. Merge into `main` only after approval.
 
 Do not directly push unfinished code to `main`.
 
