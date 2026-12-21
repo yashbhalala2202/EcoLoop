@@ -37,11 +37,14 @@ class SchemaMigrationIntegrationTest {
     private Flyway flyway;
 
     @Test
-    void flywayAppliesVersionOneToAFreshDatabase() {
+    void flywayAppliesAllMigrationsToAFreshDatabase() {
         assertThat(flyway.info().applied())
                 .extracting(migration -> migration.getVersion().getVersion())
-                .containsExactly("1");
+                .containsExactly("1", "2");
         V1_TABLES.forEach(this::assertTableExists);
+        assertColumnExists("USERS", "ADDRESS");
+        assertColumnExists("USERS", "CITY");
+        assertColumnExists("USERS", "AVATAR_URL");
     }
 
     @Test
@@ -79,6 +82,24 @@ class SchemaMigrationIntegrationTest {
         );
         assertThat(indexCount)
                 .as("expected V1 index %s to be created", indexName)
+                .isEqualTo(1);
+    }
+
+    private void assertColumnExists(String tableName, String columnName) {
+        Integer columnCount = jdbcTemplate.queryForObject(
+                """
+                        SELECT COUNT(*)
+                        FROM INFORMATION_SCHEMA.COLUMNS
+                        WHERE UPPER(TABLE_SCHEMA) = 'PUBLIC'
+                          AND UPPER(TABLE_NAME) = ?
+                          AND UPPER(COLUMN_NAME) = ?
+                        """,
+                Integer.class,
+                tableName,
+                columnName
+        );
+        assertThat(columnCount)
+                .as("expected column %s.%s to exist", tableName, columnName)
                 .isEqualTo(1);
     }
 }

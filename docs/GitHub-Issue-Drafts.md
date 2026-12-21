@@ -231,11 +231,11 @@ Implement secure password reset and authenticated password change (FR-AUTH-04).
 Allow users to view and edit their profile (FR-USER-01).
 
 **Tasks**
-- [ ] Add `GET /api/v1/users/me` and `PUT /api/v1/users/me` for name, phone, address, city, and avatar URL.
-- [ ] Build a profile page with an edit form and avatar preview.
+- [x] Add `GET /api/v1/users/me` and `PUT /api/v1/users/me` for name, phone, address, city, and avatar URL.
+- [x] Build a profile page with an edit form and avatar preview.
 
 **Acceptance criteria**
-- [ ] Changes persist and appear in the navbar.
+- [x] Changes persist and appear in the navbar.
 
 ### [S1-05] Cloudinary upload service (reusable)
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 1  
