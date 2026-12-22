@@ -24,6 +24,11 @@ coordinates and normalized search queries are cached in memory for 24 hours;
 both operations share a per-backend-instance one-request-per-second outbound
 limit and identifying User-Agent. The previous
 `/api/v1/locations/reverse-geocode` route remains available for compatibility.
+Citizens can view their own report history with
+`GET /api/v1/reports/my?status=OPEN&page=0&size=20`; `status` is optional,
+pages are zero-based, and page sizes are limited to 100. The paginated response
+includes report details, ordered image URLs, and page metadata. The authenticated
+identity determines report ownership; clients cannot request another user's reports.
 See [the local setup guide](../docs/setup.md) for the full flow and
 Cloudinary/geocoding configuration.
 
