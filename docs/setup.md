@@ -61,6 +61,27 @@ $rng.Dispose()
 Set `AUTH_COOKIE_SECURE=false` for local HTTP development. Set it to `true`
 behind HTTPS in a deployed environment.
 
+#### Cross-test from a mobile device on your LAN
+
+For a phone to reach a development server on your computer, use the computer's
+LAN address rather than `localhost`. Run Vite with
+`npm run dev -- --host 0.0.0.0`, set the ignored `frontend\.env` value
+`VITE_API_BASE_URL` to the backend's reachable URL, and configure
+`APP_CORS_ALLOWED_ORIGINS` in the backend environment to a comma-separated list
+of exact frontend origins (for example,
+`http://localhost:5173,https://192.168.1.10:5173`). Do not use `*`; credentialed
+CORS only accepts explicit origins. Allow the frontend/backend ports through
+the computer's firewall only on a trusted network.
+
+Browser geolocation requires a secure context. For real phone GPS testing, serve
+the frontend and backend over HTTPS using a locally trusted certificate whose
+subject alternative names include the computer's LAN address, and set
+`AUTH_COOKIE_SECURE=true`. Configure `VITE_API_BASE_URL` with the HTTPS backend
+URL and include the HTTPS frontend origin in `APP_CORS_ALLOWED_ORIGINS`.
+Install/trust the local certificate on the test phone as well as the computer.
+Keep certificate and private-key files out of the repository; this project does
+not generate or commit developer-specific TLS certificates.
+
 To create the initial admin account, configure these additional IntelliJ
 environment variables: `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`,
 `ADMIN_PASSWORD`, and optionally `ADMIN_FULL_NAME`. The password must meet the
