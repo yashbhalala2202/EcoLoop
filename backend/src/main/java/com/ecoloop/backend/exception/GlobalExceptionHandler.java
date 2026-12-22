@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,6 +32,33 @@ public class GlobalExceptionHandler {
                 .map(this::formatFieldError)
                 .collect(Collectors.joining("; "));
         return createResponse(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
+            ConstraintViolationException exception,
+            HttpServletRequest request
+    ) {
+        String message = exception.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .collect(Collectors.joining("; "));
+        return createResponse(HttpStatus.BAD_REQUEST, message, request);
+    }
+
+    @ExceptionHandler(ReportDailyLimitExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleReportDailyLimitExceeded(
+            ReportDailyLimitExceededException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(GeocodingUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleGeocodingUnavailable(
+            GeocodingUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.BAD_GATEWAY, exception.getMessage(), request);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -68,6 +96,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidImageUploadException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidImageUpload(
             InvalidImageUploadException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidReportImageException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidReportImage(
+            InvalidReportImageException exception,
             HttpServletRequest request
     ) {
         return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);

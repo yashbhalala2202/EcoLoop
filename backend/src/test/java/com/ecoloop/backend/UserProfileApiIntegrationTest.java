@@ -8,7 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 
 import com.ecoloop.backend.entity.UserProfile;
+import com.ecoloop.backend.repository.ReportImageRepository;
+import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
 import com.ecoloop.backend.repository.UserProfileRepository;
+import com.ecoloop.backend.repository.WasteReportRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +33,20 @@ class UserProfileApiIntegrationTest {
     @Autowired
     private UserProfileRepository userProfileRepository;
 
+    @Autowired
+    private WasteReportRepository wasteReportRepository;
+
+    @Autowired
+    private ReportImageRepository reportImageRepository;
+
+    @Autowired
+    private ReportStatusHistoryRepository statusHistoryRepository;
+
     @BeforeEach
     void setUp() {
+        statusHistoryRepository.deleteAll();
+        reportImageRepository.deleteAll();
+        wasteReportRepository.deleteAll();
         userProfileRepository.deleteAll();
         UserProfile profile = new UserProfile();
         profile.setFullName("Asha Patel");

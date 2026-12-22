@@ -543,6 +543,25 @@
       "item": [
         {
           "name": "Upload image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Image upload returns 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const image = pm.response.json();",
+                  "  const slot = Number(pm.environment.get('reportUploadCount') || 0) % 2 + 1;",
+                  "pm.environment.set('publicId', image.publicId);",
+                  "pm.environment.set(`reportImageUrl${slot}`, image.secureUrl);",
+                  "  pm.environment.set(`reportImagePublicId${slot}`, image.publicId);",
+                  "  pm.environment.set('reportUploadCount', Number(pm.environment.get('reportUploadCount') || 0) + 1);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
@@ -612,6 +631,126 @@
                   "key": "publicId",
                   "value": "{{publicId}}"
                 }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Waste reports",
+      "item": [
+        {
+          "name": "Reverse geocode report location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reverse geocoding returns 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.environment.set('reportAddress', pm.response.json().address);",
+                  "  pm.test('Response contains a non-empty address', () => pm.expect(pm.response.json().address).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations/reverse-geocode?latitude={{latitude}}&longitude={{longitude}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "locations",
+                "reverse-geocode"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "{{latitude}}"
+                },
+                {
+                  "key": "longitude",
+                  "value": "{{longitude}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create waste report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report is created with 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const report = pm.response.json();",
+                  "  pm.environment.set('createdReportId', report.id);",
+                  "  pm.test('New report is SUBMITTED', () => pm.expect(report.status).to.eql('SUBMITTED'));",
+                  "  pm.test('Report contains the uploaded photos', () => pm.expect(report.imageUrls.length).to.be.within(1, 5));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"images\": [\r\n    {\r\n      \"secureUrl\": \"{{reportImageUrl1}}\",\r\n      \"publicId\": \"{{reportImagePublicId1}}\"\r\n    },\r\n    {\r\n      \"secureUrl\": \"{{reportImageUrl2}}\",\r\n      \"publicId\": \"{{reportImagePublicId2}}\"\r\n    }\r\n  ],\r\n  \"latitude\": {{latitude}},\r\n  \"longitude\": {{longitude}},\r\n  \"address\": \"{{reportAddress}}\",\r\n  \"description\": \"Waste reported from Postman\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
               ]
             }
           },

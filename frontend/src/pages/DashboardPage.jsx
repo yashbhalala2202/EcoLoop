@@ -1,4 +1,6 @@
 import Card from '../components/Card'
+import Button from '../components/Button'
+import { Link } from 'react-router-dom'
 
 const dashboardContent = {
   Citizen: {
@@ -32,7 +34,14 @@ function DashboardPage({ role, section }) {
           <h1>{title}</h1>
           <p className="muted-copy">{content.description}</p>
         </div>
-        <span className="dashboard-status">Dashboard preview</span>
+        <div className="flex flex-wrap items-center gap-3">
+          {role === 'Citizen' && (
+            <Button as={Link} to="/citizen/reports/new">
+              Report waste
+            </Button>
+          )}
+          <span className="dashboard-status">Dashboard preview</span>
+        </div>
       </div>
 
       <section

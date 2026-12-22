@@ -117,6 +117,41 @@ time.
 Without all three Cloudinary variables, the backend still starts, but upload
 requests return HTTP 503 with a configuration message.
 
+#### Submit a waste report
+
+Sign in as a citizen, open the citizen dashboard or **My reports**, and choose
+**Report waste**. The four-step form uploads 1–5 photos, lets you select a map
+pin or use browser GPS, shows the reported accuracy when GPS is used, and
+submits the location, optional address, and description. On mobile, the photo
+picker accepts JPG/PNG/WebP and requests the rear camera where the browser
+supports the capture hint.
+
+Photo upload requires the Cloudinary configuration above. The report API also
+checks that every submitted Cloudinary URL and public ID belong to the signed-in
+citizen. The authenticated `POST /api/v1/reports` endpoint accepts an `images`
+array of `{ "secureUrl": "...", "publicId": "..." }` objects, coordinates,
+optional address, and optional description. Coordinates are range-validated,
+the daily limit is 10 reports per citizen using UTC day boundaries, and a
+successful report starts in `SUBMITTED` status with an initial status-history
+entry. Existing V1 schema tables are used, so this feature adds no migration.
+The previously reported V3 checksum mismatch in some local databases remains
+unrelated and can still prevent backend startup; resolve that existing issue
+before manual end-to-end testing rather than repairing or resetting data blindly.
+
+Address lookup uses the backend's authenticated
+`GET /api/v1/locations/reverse-geocode?latitude=...&longitude=...` endpoint.
+It calls the OpenStreetMap Nominatim service from the server, caches rounded
+coordinates in memory for 24 hours, and enforces at most one outbound lookup
+per second. The default identifying User-Agent is `EcoLoop/1.0`; optionally set
+`APP_GEOCODING_USER_AGENT` to include a project contact. Nominatim is an
+external service and may be unavailable; the form then displays an error and
+still allows a manually entered address.
+
+The Postman collection includes reverse-geocode and create-report requests.
+Upload two images first; the upload test scripts save the returned URLs and
+owner-scoped public IDs into the local environment. Then run reverse geocoding
+and create the report. Set `latitude` and `longitude` to the intended point.
+
 ### 2. Frontend
 
 In another terminal, from the repository root:
@@ -127,8 +162,9 @@ npm run dev
 ```
 
 Vite starts at `http://localhost:5173`. The `.env` file uses
-`VITE_API_BASE_URL=http://localhost:8080/api/v1`. Registration and login are functional; the citizen, collector, and admin
-workspace pages remain in-progress sprint features.
+`VITE_API_BASE_URL=http://localhost:8080/api/v1`. Registration, login, profile
+management, and citizen waste-report submission are available. Report browsing,
+collector workflows, and admin operations remain in-progress sprint features.
 
 ### 3. AI service
 

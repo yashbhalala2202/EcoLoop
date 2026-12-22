@@ -4,6 +4,7 @@ import CitizenLayout from '../layouts/CitizenLayout'
 import CollectorLayout from '../layouts/CollectorLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import ChangePasswordPage from '../pages/ChangePasswordPage'
+import CreateReportPage from '../pages/CreateReportPage'
 import DashboardPage from '../pages/DashboardPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
@@ -37,6 +38,7 @@ function AppRoutes() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
             <Route path="reports" element={<DashboardPage role="Citizen" section="My reports" />} />
+            <Route path="reports/new" element={<CreateReportPage />} />
             <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
