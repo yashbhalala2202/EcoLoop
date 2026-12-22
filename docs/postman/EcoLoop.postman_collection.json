@@ -930,6 +930,69 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Cancel waste report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report cancellation returns 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const report = pm.response.json();",
+                  "  pm.test('Cancellation is recorded in report history', () => {",
+                  "    pm.expect(report.status).to.eql('CANCELLED');",
+                  "    pm.expect(report.statusHistory[report.statusHistory.length - 1].reason).to.eql('Postman cancellation test');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"reason\": \"Postman cancellation test\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{createdReportId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{createdReportId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

@@ -18,6 +18,11 @@ export async function getWasteReport(reportId, { signal } = {}) {
   return response.data
 }
 
+export async function cancelWasteReport(reportId, reason) {
+  const response = await apiClient.put(`/reports/${reportId}/cancel`, { reason })
+  return response.data
+}
+
 export async function reverseGeocode(latitude, longitude) {
   const response = await apiClient.get('/geo/reverse', {
     params: { lat: latitude, lng: longitude },

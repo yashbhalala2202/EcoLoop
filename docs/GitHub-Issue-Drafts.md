@@ -374,11 +374,20 @@ Expose report details and lifecycle history to its owner.
 Allow cancellation only before assignment (FR-REP-03).
 
 **Tasks**
-- [ ] Add `PUT /api/v1/reports/{id}/cancel`, allowed only in SUBMITTED, AI_PROCESSED, or OPEN.
-- [ ] Add cancel button, confirmation modal, and reason.
+- [x] Add owner-only `PUT /api/v1/reports/{id}/cancel`, allowed only in SUBMITTED, AI_PROCESSED, or OPEN, with a recorded reason.
+- [x] Add a cancel button, confirmation modal, and required reason.
 
 **Acceptance criteria**
-- [ ] Cancelling after ASSIGNED returns 409 with a clear message.
+- [x] Cancelling after ASSIGNED returns 409 with a clear message.
+
+### Definition of Done
+- [ ] Code compiles and runs locally from IntelliJ IDEA.
+- [x] Backend service logic, unit tests, and main-endpoint integration tests are in place.
+- [x] Frontend handles mobile layouts, loading, empty, and error states.
+- [x] Endpoint is documented in the Postman collection under `docs/postman/`.
+- [x] No secrets are included in the feature changes.
+- [ ] PR is reviewed and manually tested by the other developer.
+- [x] Acceptance criteria are verified by tests.
 
 ### [S2-06] Sprint 2 cross-testing
 **Assignee:** Vihan and Yash · **Milestone:** Sprint 2  
