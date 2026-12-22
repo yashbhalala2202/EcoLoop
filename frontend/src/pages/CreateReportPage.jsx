@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import ImageUploader from '../components/ImageUploader'
-import { createWasteReport, reverseGeocode } from '../api/reports'
+import { createWasteReport, reverseGeocode, searchLocations } from '../api/reports'
 
 const steps = ['Photos', 'Location', 'Details', 'Review']
 const LocationPicker = lazy(() => import('../components/LocationPicker'))
@@ -15,6 +15,8 @@ function CreateReportPage() {
   const [longitude, setLongitude] = useState(null)
   const [accuracy, setAccuracy] = useState(null)
   const [address, setAddress] = useState('')
+  const [locationQuery, setLocationQuery] = useState('')
+  const [searchResults, setSearchResults] = useState([])
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -36,6 +38,40 @@ function CreateReportPage() {
     setLongitude(location.longitude)
     setAccuracy(location.accuracy ?? null)
     setErrorMessage('')
+  }
+
+  async function findLocations(event) {
+    event.preventDefault()
+    const query = locationQuery.trim()
+    if (query.length < 2 || busy) return
+
+    setBusy(true)
+    setErrorMessage('')
+    setSearchResults([])
+    try {
+      const results = await searchLocations(query)
+      setSearchResults(results)
+      if (results.length === 0) {
+        setErrorMessage('No locations matched that search. Try a nearby area or landmark.')
+      } else {
+        selectSearchResult(results[0])
+      }
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.message
+          ?? 'Location search failed. You can still choose a point directly on the map.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function selectSearchResult(result) {
+    updateLocation({
+      latitude: Number(result.latitude),
+      longitude: Number(result.longitude),
+    })
+    setAddress(result.displayName)
   }
 
   function useCurrentLocation() {
@@ -195,8 +231,44 @@ function CreateReportPage() {
       {step === 1 && (
         <Card title="2. Mark the location">
           <p className="mb-4 text-sm text-slate-600">
-            Use GPS or tap the map and drag the marker to the waste location.
+            Search for an area, use GPS, or tap the map and drag the marker to the waste location.
           </p>
+          <form className="mb-4 flex flex-wrap gap-2" onSubmit={findLocations}>
+            <label className="sr-only" htmlFor="location-search">Search for an area or landmark</label>
+            <input
+              autoComplete="off"
+              className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-slate-900 outline-none focus:border-eco-600 focus:ring-2 focus:ring-eco-100"
+              id="location-search"
+              maxLength={200}
+              minLength={2}
+              onChange={(event) => setLocationQuery(event.target.value)}
+              placeholder="Search area, street, or landmark"
+              value={locationQuery}
+            />
+            <Button disabled={busy || locationQuery.trim().length < 2} type="submit" variant="secondary">
+              {busy ? 'Searching…' : 'Search map'}
+            </Button>
+          </form>
+          {searchResults.length > 0 && (
+            <div className="mb-4">
+              <p className="mb-2 text-sm text-slate-600" role="status">
+                Map moved to the first result. Select another result to move the pin.
+              </p>
+              <ul aria-label="Location search results" className="grid gap-2">
+                {searchResults.map((result, index) => (
+                  <li key={`${result.displayName}-${index}`}>
+                    <button
+                      className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 hover:border-eco-500 hover:bg-eco-50 focus:outline-none focus:ring-2 focus:ring-eco-600"
+                      onClick={() => selectSearchResult(result)}
+                      type="button"
+                    >
+                      {result.displayName}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Button disabled={busy} onClick={useCurrentLocation} type="button">
               {busy ? 'Finding location…' : 'Use my current location'}

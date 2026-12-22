@@ -6,8 +6,15 @@ export async function createWasteReport(report) {
 }
 
 export async function reverseGeocode(latitude, longitude) {
-  const response = await apiClient.get('/locations/reverse-geocode', {
-    params: { latitude, longitude },
+  const response = await apiClient.get('/geo/reverse', {
+    params: { lat: latitude, lng: longitude },
+  })
+  return response.data
+}
+
+export async function searchLocations(query) {
+  const response = await apiClient.get('/geo/search', {
+    params: { q: query },
   })
   return response.data
 }

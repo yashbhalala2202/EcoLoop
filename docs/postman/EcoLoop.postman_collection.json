@@ -672,24 +672,82 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/locations/reverse-geocode?latitude={{latitude}}&longitude={{longitude}}",
+              "raw": "{{baseUrl}}/api/v1/geo/reverse?lat={{latitude}}&lng={{longitude}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "locations",
-                "reverse-geocode"
+                "geo",
+                "reverse"
               ],
               "query": [
                 {
-                  "key": "latitude",
+                  "key": "lat",
                   "value": "{{latitude}}"
                 },
                 {
-                  "key": "longitude",
+                  "key": "lng",
                   "value": "{{longitude}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search map locations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Location search returns 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const results = pm.response.json();",
+                  "  pm.test('Search returns a list of map locations', () => pm.expect(results).to.be.an('array'));",
+                  "  if (results.length > 0) {",
+                  "    pm.test('Location includes a label and coordinates', () => {",
+                  "      pm.expect(results[0].displayName).to.be.a('string').and.not.empty;",
+                  "      pm.expect(results[0].latitude).to.be.a('number');",
+                  "      pm.expect(results[0].longitude).to.be.a('number');",
+                  "    });",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/geo/search?q=Ahmedabad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "geo",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Ahmedabad"
                 }
               ]
             }

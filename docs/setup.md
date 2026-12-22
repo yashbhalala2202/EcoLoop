@@ -138,19 +138,30 @@ The previously reported V3 checksum mismatch in some local databases remains
 unrelated and can still prevent backend startup; resolve that existing issue
 before manual end-to-end testing rather than repairing or resetting data blindly.
 
-Address lookup uses the backend's authenticated
-`GET /api/v1/locations/reverse-geocode?latitude=...&longitude=...` endpoint.
-It calls the OpenStreetMap Nominatim service from the server, caches rounded
-coordinates in memory for 24 hours, and enforces at most one outbound lookup
-per second. The default identifying User-Agent is `EcoLoop/1.0`; optionally set
-`APP_GEOCODING_USER_AGENT` to include a project contact. Nominatim is an
-external service and may be unavailable; the form then displays an error and
-still allows a manually entered address.
+Address lookup uses the authenticated
+`GET /api/v1/geo/reverse?lat=...&lng=...` endpoint. Area search uses
+`GET /api/v1/geo/search?q=...`, which returns up to five display names and
+coordinates; selecting a result recenters the map and moves its pin. The
+previous `/api/v1/locations/reverse-geocode?latitude=...&longitude=...` route
+remains available for compatibility.
 
-The Postman collection includes reverse-geocode and create-report requests.
+Both endpoints call OpenStreetMap Nominatim from the server. Reverse lookups
+cache coordinates rounded to five decimal places, and searches cache normalized
+queries, each in memory for 24 hours. They share a one-request-per-second
+outbound limit within each backend instance. The default identifying User-Agent
+is `EcoLoop/1.0`; optionally set `APP_GEOCODING_USER_AGENT` to include a project
+contact. The Nominatim
+reverse and search URLs can be overridden with `APP_GEOCODING_ENDPOINT` and
+`APP_GEOCODING_SEARCH_ENDPOINT`. No API key or extra local dependency is needed.
+Nominatim is an external service and may be unavailable; the form displays an
+error and still allows a manually entered address or direct map selection.
+
+The Postman collection includes reverse-geocode, location-search, and
+create-report requests.
 Upload two images first; the upload test scripts save the returned URLs and
 owner-scoped public IDs into the local environment. Then run reverse geocoding
-and create the report. Set `latitude` and `longitude` to the intended point.
+or location search and create the report. Set `latitude` and `longitude` to
+the intended point.
 
 ### 2. Frontend
 
