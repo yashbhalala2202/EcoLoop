@@ -96,7 +96,7 @@ function ResetPasswordPage() {
                 Use 12–72 printable characters, including an uppercase letter, lowercase letter,
                 number, and symbol.
               </p>
-              <Button className="w-full" disabled={submitting}>
+              <Button className="w-full" disabled={submitting} type="submit">
                 {submitting ? 'Updating password…' : 'Update password'}
               </Button>
             </form>

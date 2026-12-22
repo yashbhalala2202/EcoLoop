@@ -62,7 +62,7 @@ function ForgotPasswordPage() {
                 type="email"
                 value={email}
               />
-              <Button className="w-full" disabled={submitting}>
+              <Button className="w-full" disabled={submitting} type="submit">
                 {submitting ? 'Submitting…' : 'Send reset instructions'}
               </Button>
             </form>
