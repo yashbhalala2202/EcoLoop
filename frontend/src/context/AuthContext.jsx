@@ -71,7 +71,17 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, loading, error, setError, login, register, logout, clearSession }),
+    () => ({
+      user,
+      setUser,
+      loading,
+      error,
+      setError,
+      login,
+      register,
+      logout,
+      clearSession,
+    }),
     [user, loading, error, login, register, logout, clearSession],
   )
 
