@@ -18,10 +18,14 @@ Registration and login are available under `/api/v1/auth`. Access JWTs expire af
 Citizens can submit reports with `POST /api/v1/reports` after uploading 1–5
 photos through `POST /api/v1/uploads/image`. The API stores the coordinates,
 optional address and description, the photo references, and the initial
-`SUBMITTED` status history. `GET /api/v1/locations/reverse-geocode` proxies
-OpenStreetMap Nominatim with a 24-hour in-memory cache and a one-request-per-
-second outbound limit. See [the local setup guide](../docs/setup.md) for the
-full flow and Cloudinary/geocoding configuration.
+`SUBMITTED` status history. Authenticated `GET /api/v1/geo/reverse?lat=...&lng=...`
+and `GET /api/v1/geo/search?q=...` proxy OpenStreetMap Nominatim. Reverse
+coordinates and normalized search queries are cached in memory for 24 hours;
+both operations share a per-backend-instance one-request-per-second outbound
+limit and identifying User-Agent. The previous
+`/api/v1/locations/reverse-geocode` route remains available for compatibility.
+See [the local setup guide](../docs/setup.md) for the full flow and
+Cloudinary/geocoding configuration.
 
 Role-based route protection is enabled for `/api/v1/citizen/**`, `/api/v1/collector/**`, and `/api/v1/admin/**`. To seed an initial admin, explicitly set `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local run configuration. Public registration cannot create admin users. See [the setup guide](../docs/setup.md) for details.
 
