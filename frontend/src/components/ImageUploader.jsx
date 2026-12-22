@@ -8,7 +8,13 @@ function getErrorMessage(error) {
   return error.response?.data?.message ?? 'Image upload failed. Please try again.'
 }
 
-function ImageUploader({ label = 'Images', onChange = () => {}, value = [] }) {
+function ImageUploader({
+  capture,
+  label = 'Images',
+  maxFiles = Number.POSITIVE_INFINITY,
+  onChange = () => {},
+  value = [],
+}) {
   const [selectedFiles, setSelectedFiles] = useState([])
   const [uploading, setUploading] = useState(false)
   const [deletingId, setDeletingId] = useState('')
@@ -30,12 +36,14 @@ function ImageUploader({ label = 'Images', onChange = () => {}, value = [] }) {
 
   function handleFileSelection(event) {
     const files = Array.from(event.target.files ?? [])
+    const availableSlots = Math.max(0, maxFiles - value.length - selectedFiles.length)
     const invalidFiles = files.filter(
       (file) => !allowedTypes.has(file.type) || file.size > maxFileSize,
     )
     const validFiles = files.filter(
       (file) => allowedTypes.has(file.type) && file.size <= maxFileSize,
     )
+    const acceptedFiles = validFiles.slice(0, availableSlots)
 
     if (invalidFiles.length > 0) {
       const invalidFile = invalidFiles[0]
@@ -44,12 +52,14 @@ function ImageUploader({ label = 'Images', onChange = () => {}, value = [] }) {
           ? 'Choose JPG, PNG, or WebP images only.'
           : 'Each image must be 5 MB or smaller.',
       )
+    } else if (validFiles.length > availableSlots) {
+      setErrorMessage(`You can upload up to ${maxFiles} image(s).`)
     } else {
       setErrorMessage('')
     }
 
-    if (validFiles.length > 0) {
-      const queuedFiles = validFiles.map((file) => {
+    if (acceptedFiles.length > 0) {
+      const queuedFiles = acceptedFiles.map((file) => {
         const previewUrl = URL.createObjectURL(file)
         previewUrls.current.add(previewUrl)
         return {
@@ -141,8 +151,9 @@ function ImageUploader({ label = 'Images', onChange = () => {}, value = [] }) {
           Choose images
           <input
             accept="image/jpeg,image/png,image/webp"
+            capture={capture}
             className="sr-only"
-            disabled={uploading}
+            disabled={uploading || value.length + selectedFiles.length >= maxFiles}
             multiple
             onChange={handleFileSelection}
             type="file"

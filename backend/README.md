@@ -15,6 +15,14 @@ The committed `application.properties` contains local defaults and environment-v
 
 Registration and login are available under `/api/v1/auth`. Access JWTs expire after 15 minutes; refresh tokens last 7 days, are sent only as an HttpOnly cookie, and are stored hashed and rotated by the server.
 
+Citizens can submit reports with `POST /api/v1/reports` after uploading 1–5
+photos through `POST /api/v1/uploads/image`. The API stores the coordinates,
+optional address and description, the photo references, and the initial
+`SUBMITTED` status history. `GET /api/v1/locations/reverse-geocode` proxies
+OpenStreetMap Nominatim with a 24-hour in-memory cache and a one-request-per-
+second outbound limit. See [the local setup guide](../docs/setup.md) for the
+full flow and Cloudinary/geocoding configuration.
+
 Role-based route protection is enabled for `/api/v1/citizen/**`, `/api/v1/collector/**`, and `/api/v1/admin/**`. To seed an initial admin, explicitly set `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local run configuration. Public registration cannot create admin users. See [the setup guide](../docs/setup.md) for details.
 
 ## Build and test
@@ -29,7 +37,7 @@ Tests use an in-memory H2 database and do not require a running MySQL server. Th
 
 ## Database schema and migrations
 
-Flyway applies versioned SQL migrations from `src/main/resources/db/migration` before Hibernate validates the schema. V1 creates the initial 12 tables, V2 adds profile fields, and V3 adds hashed refresh-token sessions; `ddl-auto=validate` prevents Hibernate from silently modifying a migrated database. The test profile applies all migrations to a fresh in-memory H2 database in MySQL compatibility mode.
+Flyway applies versioned SQL migrations from `src/main/resources/db/migration` before Hibernate validates the schema. V1 creates the initial 12 tables, including report, report-image, and report-status-history tables; V2 adds profile fields, and V3/V4 add hashed refresh and password-reset tokens. `ddl-auto=validate` prevents Hibernate from silently modifying a migrated database. The test profile applies all migrations to a fresh in-memory H2 database in MySQL compatibility mode.
 
 The schema uses one `role` column on `users` (one platform role per account), a separate collector profile, and append-only EcoPoints and wallet ledgers. Task offers are represented as one task row per report/collector pair. See [the ERD](../docs/erd.png), [its editable Mermaid source](../docs/erd.mmd), and [the schema design notes](../docs/schema-v1.md).
 

@@ -1,6 +1,7 @@
 package com.ecoloop.backend.service;
 
 import java.io.IOException;
+import java.net.URI;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -62,11 +63,7 @@ public class CloudinaryService {
 
     public void deleteImage(String ownerEmail, String publicId) {
         ensureConfigured();
-        String folder = ownerFolder(ownerEmail) + "/";
-        if (publicId == null || !publicId.startsWith(folder)
-                || !publicId.substring(folder.length()).matches(
-                        "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-                )) {
+        if (!isOwnedPublicId(ownerEmail, publicId)) {
             throw new CloudinaryAssetNotFoundException();
         }
 
@@ -83,6 +80,20 @@ public class CloudinaryService {
             }
         } catch (IOException exception) {
             throw new CloudinaryOperationException("The image could not be deleted.", exception);
+        }
+    }
+
+    public boolean isOwnedUpload(String ownerEmail, String publicId, String secureUrl) {
+        if (!isOwnedPublicId(ownerEmail, publicId) || secureUrl == null) {
+            return false;
+        }
+        try {
+            URI uri = URI.create(secureUrl);
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && "res.cloudinary.com".equalsIgnoreCase(uri.getHost())
+                    && uri.getPath().contains("/" + publicId + ".");
+        } catch (IllegalArgumentException exception) {
+            return false;
         }
     }
 
@@ -145,6 +156,7 @@ public class CloudinaryService {
         if (ownerEmail == null || ownerEmail.isBlank()) {
             throw new IllegalArgumentException("The authenticated user's email is required.");
         }
+
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(ownerEmail.trim().toLowerCase(Locale.ROOT)
@@ -153,6 +165,14 @@ public class CloudinaryService {
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("SHA-256 is not available.", exception);
         }
+    }
+
+    private boolean isOwnedPublicId(String ownerEmail, String publicId) {
+        String folder = ownerFolder(ownerEmail) + "/";
+        return publicId != null && publicId.startsWith(folder)
+                && publicId.substring(folder.length()).matches(
+                        "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                );
     }
 
     private void ensureConfigured() {
