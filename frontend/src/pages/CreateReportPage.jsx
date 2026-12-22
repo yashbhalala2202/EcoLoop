@@ -167,9 +167,12 @@ function CreateReportPage() {
             <strong>{success.status}</strong>.
           </p>
           <p className="mt-2 text-sm text-slate-600">
-            Your report is saved. Report tracking will be available as the reports list is added.
+            Open your report to review its photos, location, and status history.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
+            <Button as={Link} to={`/citizen/reports/${success.id}`}>
+              View report
+            </Button>
             <Button as={Link} to="/citizen/reports">
               Back to my reports
             </Button>

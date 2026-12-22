@@ -14,6 +14,7 @@ import MyReportsPage from '../pages/MyReportsPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from '../pages/RegisterPage'
+import ReportDetailPage from '../pages/ReportDetailPage'
 import ResetPasswordPage from '../pages/ResetPasswordPage'
 import UnauthorizedPage from '../pages/UnauthorizedPage'
 import DashboardRedirect from './DashboardRedirect'
@@ -39,6 +40,7 @@ function AppRoutes() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
             <Route path="reports" element={<MyReportsPage />} />
+            <Route path="reports/:reportId" element={<ReportDetailPage />} />
             <Route path="reports/new" element={<CreateReportPage />} />
             <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
             <Route path="profile" element={<ProfilePage />} />

@@ -189,6 +189,14 @@ function MyReportsPage() {
                   <time className="block text-xs text-slate-500" dateTime={report.createdAt}>
                     Submitted {formatDate(report.createdAt)}
                   </time>
+                  <Button
+                    as={Link}
+                    className="w-full"
+                    to={`/citizen/reports/${report.id}`}
+                    variant="secondary"
+                  >
+                    View report details
+                  </Button>
                 </div>
               </Card>
             ))}

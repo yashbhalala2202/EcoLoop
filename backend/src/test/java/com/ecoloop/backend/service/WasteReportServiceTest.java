@@ -34,6 +34,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 
 @ExtendWith(MockitoExtension.class)
 class WasteReportServiceTest {
@@ -124,6 +125,19 @@ class WasteReportServiceTest {
 
         assertThatThrownBy(() -> wasteReportService.getMyReports(EMAIL, "UNKNOWN", 0, 20))
                 .isInstanceOf(InvalidReportStatusException.class);
+    }
+
+    @Test
+    void refusesToReturnAnotherCitizensReportDetails() {
+        when(userProfileRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(citizen));
+        WasteReport report = new WasteReport();
+        report.setReporterId(99L);
+        when(wasteReportRepository.findById(7L)).thenReturn(Optional.of(report));
+
+        assertThatThrownBy(() -> wasteReportService.getReportDetails(EMAIL, 7L))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verifyNoInteractions(reportImageRepository, statusHistoryRepository);
     }
 
     private CreateWasteReportRequest request() {

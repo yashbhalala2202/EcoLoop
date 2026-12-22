@@ -13,9 +13,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.ecoloop.backend.dto.CreateWasteReportRequest;
+import com.ecoloop.backend.dto.CollectorSummaryResponse;
 import com.ecoloop.backend.dto.MyWasteReportResponse;
 import com.ecoloop.backend.dto.PagedResponse;
 import com.ecoloop.backend.dto.ReportImageRequest;
+import com.ecoloop.backend.dto.ReportStatusHistoryResponse;
+import com.ecoloop.backend.dto.WasteReportDetailResponse;
 import com.ecoloop.backend.dto.WasteReportResponse;
 import com.ecoloop.backend.entity.ReportImage;
 import com.ecoloop.backend.entity.ReportStatusHistory;
@@ -25,8 +28,10 @@ import com.ecoloop.backend.exception.ReportDailyLimitExceededException;
 import com.ecoloop.backend.exception.InvalidReportImageException;
 import com.ecoloop.backend.exception.InvalidReportStatusException;
 import com.ecoloop.backend.exception.UserProfileNotFoundException;
+import com.ecoloop.backend.exception.WasteReportNotFoundException;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
+import com.ecoloop.backend.repository.CollectorSummaryProjection;
 import com.ecoloop.backend.repository.UserProfileRepository;
 import com.ecoloop.backend.repository.WasteReportRepository;
 import org.springframework.data.domain.Page;
@@ -191,6 +196,57 @@ public class WasteReportService {
                 reportPage.getSize(),
                 reportPage.getTotalElements(),
                 reportPage.getTotalPages()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public WasteReportDetailResponse getReportDetails(String authenticatedEmail, Long reportId) {
+        UserProfile citizen = userProfileRepository.findByEmailIgnoreCase(authenticatedEmail)
+                .orElseThrow(UserProfileNotFoundException::new);
+        if (!"CITIZEN".equals(citizen.getUserRole()) || !"ACTIVE".equals(citizen.getAccountStatus())) {
+            throw new AccessDeniedException("This account cannot view waste reports.");
+        }
+
+        WasteReport report = wasteReportRepository.findById(reportId)
+                .orElseThrow(WasteReportNotFoundException::new);
+        if (!citizen.getId().equals(report.getReporterId())) {
+            throw new AccessDeniedException("You do not have permission to view this waste report.");
+        }
+
+        List<String> imageUrls = reportImageRepository.findByReportIdOrderBySortOrderAsc(reportId).stream()
+                .map(ReportImage::getImageUrl)
+                .toList();
+        List<ReportStatusHistoryResponse> statusHistory =
+                statusHistoryRepository.findByReportIdOrderByChangedAtAscIdAsc(reportId).stream()
+                        .map(history -> new ReportStatusHistoryResponse(
+                                history.getPreviousStatus(),
+                                history.getNewStatus(),
+                                history.getReason(),
+                                history.getChangedAt()
+                        ))
+                        .toList();
+        CollectorSummaryResponse assignedCollector = wasteReportRepository
+                .findAssignedCollectorByReportId(reportId)
+                .map(collector -> new CollectorSummaryResponse(
+                        collector.getId(),
+                        collector.getFullName(),
+                        collector.getAvatarUrl()
+                ))
+                .orElse(null);
+
+        return new WasteReportDetailResponse(
+                report.getId(),
+                report.getStatus(),
+                report.getWasteType(),
+                report.getSeverity(),
+                report.getLatitude(),
+                report.getLongitude(),
+                report.getAddress(),
+                report.getDescription(),
+                imageUrls,
+                report.getCreatedAt(),
+                statusHistory,
+                assignedCollector
         );
     }
 
