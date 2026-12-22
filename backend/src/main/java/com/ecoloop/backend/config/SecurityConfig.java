@@ -3,6 +3,7 @@ package com.ecoloop.backend.config;
 import java.util.List;
 
 import com.ecoloop.backend.security.JwtAuthFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -39,9 +40,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    CorsConfigurationSource corsConfigurationSource() {
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins:http://localhost:5173}") List<String> allowedOrigins
+    ) {
+        if (allowedOrigins.isEmpty()
+                || allowedOrigins.stream().anyMatch(origin -> origin.isBlank() || "*".equals(origin))) {
+            throw new IllegalArgumentException(
+                    "Configure one or more exact browser origins; wildcard CORS origins are not allowed."
+            );
+        }
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of(
                 HttpMethod.GET.name(),
                 HttpMethod.POST.name(),

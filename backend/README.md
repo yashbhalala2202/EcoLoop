@@ -41,6 +41,10 @@ Cloudinary/geocoding configuration.
 
 Role-based route protection is enabled for `/api/v1/citizen/**`, `/api/v1/collector/**`, and `/api/v1/admin/**`. To seed an initial admin, explicitly set `ADMIN_BOOTSTRAP_ENABLED=true`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in the local run configuration. Public registration cannot create admin users. See [the setup guide](../docs/setup.md) for details.
 
+Credentialed CORS uses the exact origins listed in `APP_CORS_ALLOWED_ORIGINS`;
+the default is `http://localhost:5173`. Set a comma-separated allowlist for
+additional local browser origins. Wildcard origins are rejected.
+
 ## Build and test
 
 From the repository root:
