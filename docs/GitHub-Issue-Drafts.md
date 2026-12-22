@@ -330,11 +330,20 @@ Provide reusable address lookup and map search.
 Implement personal report history and status filtering (FR-REP-02).
 
 **Tasks**
-- [ ] Add `GET /api/v1/reports/my?status=&page=&size=`.
-- [ ] Build My Reports page with status chips, thumbnails, dates, and pagination.
+- [x] Add `GET /api/v1/reports/my?status=&page=&size=` with citizen-only ownership, status filtering, and bounded pagination.
+- [x] Build My Reports page with status chips, thumbnails, dates, and pagination, including loading, empty, and error states.
 
 **Acceptance criteria**
-- [ ] A citizen can see only their own reports.
+- [x] A citizen can see only their own reports.
+
+### Definition of Done
+- [ ] Code compiles and runs locally from IntelliJ IDEA.
+- [x] Backend service logic, unit tests, and main-endpoint integration tests are in place.
+- [x] Frontend handles mobile layouts, loading, empty, and error states.
+- [x] Endpoint is documented in the Postman collection under `docs/postman/`.
+- [x] No secrets are included in the feature changes.
+- [ ] PR is reviewed and manually tested by the other developer.
+- [x] Acceptance criteria are verified by tests.
 
 ### [S2-04] Report detail page with status timeline and map
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 2  

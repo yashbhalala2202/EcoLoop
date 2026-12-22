@@ -10,6 +10,7 @@ import ForbiddenPage from '../pages/ForbiddenPage'
 import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
+import MyReportsPage from '../pages/MyReportsPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from '../pages/RegisterPage'
@@ -37,7 +38,7 @@ function AppRoutes() {
           <Route path="/citizen" element={<CitizenLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DashboardPage role="Citizen" />} />
-            <Route path="reports" element={<DashboardPage role="Citizen" section="My reports" />} />
+            <Route path="reports" element={<MyReportsPage />} />
             <Route path="reports/new" element={<CreateReportPage />} />
             <Route path="ecopoints" element={<DashboardPage role="Citizen" section="EcoPoints" />} />
             <Route path="profile" element={<ProfilePage />} />

@@ -1,19 +1,27 @@
 package com.ecoloop.backend.controller;
 
 import com.ecoloop.backend.dto.CreateWasteReportRequest;
+import com.ecoloop.backend.dto.MyWasteReportResponse;
+import com.ecoloop.backend.dto.PagedResponse;
 import com.ecoloop.backend.dto.WasteReportResponse;
 import com.ecoloop.backend.service.WasteReportService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/reports")
 public class WasteReportController {
 
@@ -31,5 +39,16 @@ public class WasteReportController {
             @Valid @RequestBody CreateWasteReportRequest request
     ) {
         return wasteReportService.createReport(authentication.getName(), request);
+    }
+
+    @GetMapping("/my")
+    @PreAuthorize("hasRole('CITIZEN')")
+    public PagedResponse<MyWasteReportResponse> getMyReports(
+            Authentication authentication,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(100000) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size
+    ) {
+        return wasteReportService.getMyReports(authentication.getName(), status, page, size);
     }
 }
