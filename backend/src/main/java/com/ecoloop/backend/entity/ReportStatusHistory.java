@@ -52,6 +52,10 @@ public class ReportStatusHistory {
         return reason;
     }
 
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
     public Instant getChangedAt() {
         return changedAt;
     }

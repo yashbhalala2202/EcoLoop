@@ -101,6 +101,14 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(ReportCancellationConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleReportCancellationConflict(
+            ReportCancellationConflictException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(InvalidImageUploadException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidImageUpload(
             InvalidImageUploadException exception,

@@ -20,6 +20,7 @@ import com.ecoloop.backend.entity.UserProfile;
 import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.exception.InvalidReportImageException;
 import com.ecoloop.backend.exception.InvalidReportStatusException;
+import com.ecoloop.backend.exception.ReportCancellationConflictException;
 import com.ecoloop.backend.exception.ReportDailyLimitExceededException;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
@@ -137,6 +138,24 @@ class WasteReportServiceTest {
         assertThatThrownBy(() -> wasteReportService.getReportDetails(EMAIL, 7L))
                 .isInstanceOf(AccessDeniedException.class);
 
+        verifyNoInteractions(reportImageRepository, statusHistoryRepository);
+    }
+
+    @Test
+    void rejectsCancellationWhenReportIsAlreadyAssigned() {
+        when(userProfileRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(citizen));
+        WasteReport report = new WasteReport();
+        report.setReporterId(42L);
+        report.setStatus("ASSIGNED");
+        when(wasteReportRepository.findByIdForUpdate(7L)).thenReturn(Optional.of(report));
+
+        assertThatThrownBy(() -> wasteReportService.cancelReport(
+                EMAIL,
+                7L,
+                new com.ecoloop.backend.dto.CancelWasteReportRequest("Changed my mind")
+        )).isInstanceOf(ReportCancellationConflictException.class);
+
+        verify(wasteReportRepository, never()).saveAndFlush(any());
         verifyNoInteractions(reportImageRepository, statusHistoryRepository);
     }
 

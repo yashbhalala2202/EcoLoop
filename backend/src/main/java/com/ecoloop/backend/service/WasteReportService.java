@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.ecoloop.backend.dto.CreateWasteReportRequest;
+import com.ecoloop.backend.dto.CancelWasteReportRequest;
 import com.ecoloop.backend.dto.CollectorSummaryResponse;
 import com.ecoloop.backend.dto.MyWasteReportResponse;
 import com.ecoloop.backend.dto.PagedResponse;
@@ -25,6 +26,7 @@ import com.ecoloop.backend.entity.ReportStatusHistory;
 import com.ecoloop.backend.entity.UserProfile;
 import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.exception.ReportDailyLimitExceededException;
+import com.ecoloop.backend.exception.ReportCancellationConflictException;
 import com.ecoloop.backend.exception.InvalidReportImageException;
 import com.ecoloop.backend.exception.InvalidReportStatusException;
 import com.ecoloop.backend.exception.UserProfileNotFoundException;
@@ -45,6 +47,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class WasteReportService {
 
     private static final long DAILY_REPORT_LIMIT = 10;
+    private static final String CANCELLED_STATUS = "CANCELLED";
+    private static final Set<String> CANCELLABLE_REPORT_STATUSES = Set.of(
+            "SUBMITTED",
+            "AI_PROCESSED",
+            "OPEN"
+    );
     private static final Set<String> REPORT_STATUSES = Set.of(
             "SUBMITTED",
             "AI_PROCESSED",
@@ -56,7 +64,8 @@ public class WasteReportService {
             "CLOSED",
             "DUPLICATE",
             "REJECTED",
-            "DISPUTED"
+            "DISPUTED",
+            CANCELLED_STATUS
     );
 
     private final UserProfileRepository userProfileRepository;
@@ -201,17 +210,43 @@ public class WasteReportService {
 
     @Transactional(readOnly = true)
     public WasteReportDetailResponse getReportDetails(String authenticatedEmail, Long reportId) {
-        UserProfile citizen = userProfileRepository.findByEmailIgnoreCase(authenticatedEmail)
-                .orElseThrow(UserProfileNotFoundException::new);
-        if (!"CITIZEN".equals(citizen.getUserRole()) || !"ACTIVE".equals(citizen.getAccountStatus())) {
-            throw new AccessDeniedException("This account cannot view waste reports.");
+        UserProfile citizen = requireActiveCitizen(authenticatedEmail);
+        WasteReport report = findOwnedReport(citizen, reportId);
+        return toReportDetailResponse(report);
+    }
+
+    @Transactional
+    public WasteReportDetailResponse cancelReport(
+            String authenticatedEmail,
+            Long reportId,
+            CancelWasteReportRequest request
+    ) {
+        UserProfile citizen = requireActiveCitizen(authenticatedEmail);
+        WasteReport report = wasteReportRepository.findByIdForUpdate(reportId)
+                .orElseThrow(WasteReportNotFoundException::new);
+        ensureReportOwner(citizen, report);
+
+        String previousStatus = report.getStatus();
+        if (!CANCELLABLE_REPORT_STATUSES.contains(previousStatus)) {
+            throw new ReportCancellationConflictException(previousStatus);
         }
 
-        WasteReport report = wasteReportRepository.findById(reportId)
-                .orElseThrow(WasteReportNotFoundException::new);
-        if (!citizen.getId().equals(report.getReporterId())) {
-            throw new AccessDeniedException("You do not have permission to view this waste report.");
-        }
+        report.setStatus(CANCELLED_STATUS);
+        WasteReport cancelledReport = wasteReportRepository.saveAndFlush(report);
+
+        ReportStatusHistory history = new ReportStatusHistory();
+        history.setReportId(reportId);
+        history.setChangedByUserId(citizen.getId());
+        history.setPreviousStatus(previousStatus);
+        history.setNewStatus(CANCELLED_STATUS);
+        history.setReason(request.reason().trim());
+        statusHistoryRepository.saveAndFlush(history);
+
+        return toReportDetailResponse(cancelledReport);
+    }
+
+    private WasteReportDetailResponse toReportDetailResponse(WasteReport report) {
+        Long reportId = report.getId();
 
         List<String> imageUrls = reportImageRepository.findByReportIdOrderBySortOrderAsc(reportId).stream()
                 .map(ReportImage::getImageUrl)
@@ -248,6 +283,28 @@ public class WasteReportService {
                 statusHistory,
                 assignedCollector
         );
+    }
+
+    private UserProfile requireActiveCitizen(String authenticatedEmail) {
+        UserProfile citizen = userProfileRepository.findByEmailIgnoreCase(authenticatedEmail)
+                .orElseThrow(UserProfileNotFoundException::new);
+        if (!"CITIZEN".equals(citizen.getUserRole()) || !"ACTIVE".equals(citizen.getAccountStatus())) {
+            throw new AccessDeniedException("This account cannot access waste reports.");
+        }
+        return citizen;
+    }
+
+    private WasteReport findOwnedReport(UserProfile citizen, Long reportId) {
+        WasteReport report = wasteReportRepository.findById(reportId)
+                .orElseThrow(WasteReportNotFoundException::new);
+        ensureReportOwner(citizen, report);
+        return report;
+    }
+
+    private void ensureReportOwner(UserProfile citizen, WasteReport report) {
+        if (!citizen.getId().equals(report.getReporterId())) {
+            throw new AccessDeniedException("You do not have permission to view this waste report.");
+        }
     }
 
     private ReportImage toReportImage(Long reportId, ReportImageRequest request, int sortOrder) {

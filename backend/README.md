@@ -32,6 +32,10 @@ identity determines report ownership; clients cannot request another user's repo
 `GET /api/v1/reports/{id}` returns the report's location, ordered photo gallery,
 chronological status history, and assigned collector summary to its owner only;
 the collector summary is `null` until a task is accepted.
+Owners can cancel reports before assignment with
+`PUT /api/v1/reports/{id}/cancel` and a non-blank `reason` (up to 500 characters).
+Cancellation is limited to `SUBMITTED`, `AI_PROCESSED`, or `OPEN` reports;
+later status transitions return `409 Conflict` and record the reason in history.
 See [the local setup guide](../docs/setup.md) for the full flow and
 Cloudinary/geocoding configuration.
 

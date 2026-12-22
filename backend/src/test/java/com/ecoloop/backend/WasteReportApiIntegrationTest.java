@@ -3,6 +3,8 @@ package com.ecoloop.backend;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -279,6 +281,86 @@ class WasteReportApiIntegrationTest {
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
                                 .user("collector@example.com").roles("COLLECTOR")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
+    void cancelsReportsInAllAllowedStatusesAndRecordsReason() throws Exception {
+        Long citizenId = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow().getId();
+        for (String initialStatus : List.of("SUBMITTED", "AI_PROCESSED", "OPEN")) {
+            WasteReport report = createReport(citizenId, initialStatus, "Report to cancel");
+
+            mockMvc.perform(put("/api/v1/reports/{reportId}/cancel", report.getId())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"reason":"No longer needed"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("CANCELLED"))
+                    .andExpect(jsonPath("$.statusHistory.length()").value(1))
+                    .andExpect(jsonPath("$.statusHistory[0].previousStatus").value(initialStatus))
+                    .andExpect(jsonPath("$.statusHistory[0].newStatus").value("CANCELLED"))
+                    .andExpect(jsonPath("$.statusHistory[0].reason").value("No longer needed"));
+        }
+
+        assertThat(statusHistoryRepository.count()).isEqualTo(3);
+        mockMvc.perform(get("/api/v1/reports/my").param("status", "CANCELLED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(3));
+    }
+
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
+    void rejectsCancellationAfterAssignmentWithConflict() throws Exception {
+        Long citizenId = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow().getId();
+        WasteReport report = createReport(citizenId, "ASSIGNED", "Already assigned");
+
+        mockMvc.perform(put("/api/v1/reports/{reportId}/cancel", report.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"Changed my mind"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(
+                        "A report cannot be cancelled when its status is ASSIGNED. "
+                                + "Only SUBMITTED, AI_PROCESSED, or OPEN reports can be cancelled."
+                ));
+
+        assertThat(wasteReportRepository.findById(report.getId()).orElseThrow().getStatus())
+                .isEqualTo("ASSIGNED");
+        assertThat(statusHistoryRepository.count()).isZero();
+    }
+
+    @Test
+    void cancellationRequiresReasonAndCitizenOwnership() throws Exception {
+        Long citizenId = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow().getId();
+        WasteReport report = createReport(citizenId, "OPEN", "Report to cancel");
+        createUser("other@example.com", "CITIZEN", "Other Citizen");
+
+        mockMvc.perform(put("/api/v1/reports/{reportId}/cancel", report.getId())
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("asha@example.com").roles("CITIZEN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"  "}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/v1/reports/{reportId}/cancel", report.getId())
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("other@example.com").roles("CITIZEN"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"No longer needed"}
+                                """))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/v1/reports/{reportId}/cancel", report.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"No longer needed"}
+                                """))
+                .andExpect(status().isUnauthorized());
     }
 
     private WasteReport createReport(Long reporterId, String status, String description) {

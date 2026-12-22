@@ -3,9 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import Loader from '../components/Loader'
-import { getWasteReport } from '../api/reports'
+import { cancelWasteReport, getWasteReport } from '../api/reports'
 
 const ReportMap = lazy(() => import('../components/ReportLocationMap'))
+const cancellableStatuses = ['SUBMITTED', 'AI_PROCESSED', 'OPEN']
 
 function formatStatus(status) {
   return status.toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -48,6 +49,11 @@ function ReportDetailPage() {
   const [loadedReport, setLoadedReport] = useState(null)
   const [requestFailure, setRequestFailure] = useState(null)
   const [retryKey, setRetryKey] = useState(0)
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelBusy, setCancelBusy] = useState(false)
+  const [cancelError, setCancelError] = useState('')
+  const [cancelNotice, setCancelNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -69,6 +75,32 @@ function ReportDetailPage() {
 
   const report = loadedReport?.reportId === reportId ? loadedReport.report : null
   const failure = requestFailure?.reportId === reportId ? requestFailure.message : ''
+
+  async function submitCancellation(event) {
+    event.preventDefault()
+    if (!report || cancelBusy) return
+    const reason = cancelReason.trim()
+    if (reason.length < 3) {
+      setCancelError('Enter a reason with at least 3 non-space characters.')
+      return
+    }
+
+    setCancelBusy(true)
+    setCancelError('')
+    try {
+      const updatedReport = await cancelWasteReport(report.id, reason)
+      setLoadedReport({ reportId, report: updatedReport })
+      setCancelDialogOpen(false)
+      setCancelReason('')
+      setCancelNotice('Your report has been cancelled.')
+    } catch (error) {
+      setCancelError(
+        error.response?.data?.message ?? 'The report could not be cancelled. Please try again.',
+      )
+    } finally {
+      setCancelBusy(false)
+    }
+  }
 
   if (!report && !failure) {
     return (
@@ -114,10 +146,29 @@ function ReportDetailPage() {
             Submitted {formatDate(report.createdAt)}
           </p>
         </div>
-        <span className="w-fit rounded-full bg-eco-50 px-4 py-2 text-sm font-semibold text-eco-800">
-          {formatStatus(report.status)}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="w-fit rounded-full bg-eco-50 px-4 py-2 text-sm font-semibold text-eco-800">
+            {formatStatus(report.status)}
+          </span>
+          {cancellableStatuses.includes(report.status) && (
+            <Button
+              onClick={() => {
+                setCancelReason('')
+                setCancelError('')
+                setCancelDialogOpen(true)
+              }}
+              variant="secondary"
+            >
+              Cancel report
+            </Button>
+          )}
+        </div>
       </header>
+      {cancelNotice && (
+        <p className="rounded-xl bg-eco-50 p-3 text-sm text-eco-800" role="status">
+          {cancelNotice}
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
         <div className="space-y-6">
@@ -201,6 +252,58 @@ function ReportDetailPage() {
           </Card>
         </div>
       </div>
+      {cancelDialogOpen && (
+        <div className="fixed inset-0 z-[1000] grid place-items-center bg-slate-950/50 p-4">
+          <section
+            aria-labelledby="cancel-report-title"
+            aria-modal="true"
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+            role="dialog"
+          >
+            <h2 className="text-xl font-bold text-slate-900" id="cancel-report-title">
+              Cancel report #{report.id}?
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              You can cancel this report only before a collector is assigned. Your reason will be
+              added to its status history.
+            </p>
+            <form className="mt-5 space-y-4" onSubmit={submitCancellation}>
+              <div>
+                <label className="mb-1 block text-sm font-semibold text-slate-800" htmlFor="cancel-reason">
+                  Reason for cancellation
+                </label>
+                <textarea
+                  autoFocus
+                  className="min-h-28 w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 focus:border-eco-600 focus:outline-none focus:ring-2 focus:ring-eco-200"
+                  id="cancel-reason"
+                  maxLength={500}
+                  minLength={3}
+                  onChange={(event) => setCancelReason(event.target.value)}
+                  required
+                  value={cancelReason}
+                />
+              </div>
+              {cancelError && (
+                <p className="text-sm text-red-700" role="alert">
+                  {cancelError}
+                </p>
+              )}
+              <div className="flex flex-wrap justify-end gap-3">
+                <Button
+                  disabled={cancelBusy}
+                  onClick={() => setCancelDialogOpen(false)}
+                  variant="plain"
+                >
+                  Keep report
+                </Button>
+                <Button disabled={cancelBusy || cancelReason.trim().length < 3} type="submit">
+                  {cancelBusy ? 'Cancelling…' : 'Confirm cancellation'}
+                </Button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

@@ -18,6 +18,7 @@ const statuses = [
   'DUPLICATE',
   'REJECTED',
   'DISPUTED',
+  'CANCELLED',
 ]
 const pageSize = 12
 
