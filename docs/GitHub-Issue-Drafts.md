@@ -352,11 +352,20 @@ Implement personal report history and status filtering (FR-REP-02).
 Expose report details and lifecycle history to its owner.
 
 **Tasks**
-- [ ] Add `GET /api/v1/reports/{id}` with images, status history, and assigned collector summary.
-- [ ] Build timeline, image gallery, and small map components.
+- [x] Add owner-only `GET /api/v1/reports/{id}` with images, status history, location, and assigned collector summary.
+- [x] Build report detail with a status timeline, image gallery, and small location map.
 
 **Acceptance criteria**
-- [ ] Other citizens cannot access the report; return 403.
+- [x] Other citizens cannot access the report; return 403.
+
+### Definition of Done
+- [ ] Code compiles and runs locally from IntelliJ IDEA.
+- [x] Backend service logic, unit tests, and main-endpoint integration tests are in place.
+- [x] Frontend handles mobile layouts, loading, empty, and error states.
+- [x] Endpoint is documented in the Postman collection under `docs/postman/`.
+- [x] No secrets are included in the feature changes.
+- [ ] PR is reviewed and manually tested by the other developer.
+- [x] Acceptance criteria are verified by tests.
 
 ### [S2-05] Cancel report before assignment
 **Assignee:** Yash · **Reviewer:** Vihan · **Milestone:** Sprint 2  

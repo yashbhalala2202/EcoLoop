@@ -85,6 +85,14 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(WasteReportNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleWasteReportNotFound(
+            WasteReportNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(AccountAlreadyExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleAccountAlreadyExists(
             AccountAlreadyExistsException exception,

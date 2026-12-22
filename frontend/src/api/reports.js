@@ -13,6 +13,11 @@ export async function getMyReports({ status, page = 0, size = 20, signal } = {})
   return response.data
 }
 
+export async function getWasteReport(reportId, { signal } = {}) {
+  const response = await apiClient.get(`/reports/${reportId}`, { signal })
+  return response.data
+}
+
 export async function reverseGeocode(latitude, longitude) {
   const response = await apiClient.get('/geo/reverse', {
     params: { lat: latitude, lng: longitude },

@@ -24,6 +24,9 @@ public class ReportStatusHistory {
     @Column(name = "changed_by_user_id")
     private Long changedByUserId;
 
+    @Column(name = "previous_status", length = 24)
+    private String previousStatus;
+
     @Column(name = "new_status", nullable = false, length = 24)
     private String newStatus;
 
@@ -32,6 +35,26 @@ public class ReportStatusHistory {
 
     @Column(name = "changed_at", nullable = false, updatable = false)
     private Instant changedAt;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getPreviousStatus() {
+        return previousStatus;
+    }
+
+    public String getNewStatus() {
+        return newStatus;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public Instant getChangedAt() {
+        return changedAt;
+    }
 
     @PrePersist
     private void setChangedAt() {
@@ -44,6 +67,10 @@ public class ReportStatusHistory {
 
     public void setChangedByUserId(Long changedByUserId) {
         this.changedByUserId = changedByUserId;
+    }
+
+    public void setPreviousStatus(String previousStatus) {
+        this.previousStatus = previousStatus;
     }
 
     public void setNewStatus(String newStatus) {

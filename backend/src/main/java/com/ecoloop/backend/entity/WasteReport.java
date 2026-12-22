@@ -60,6 +60,14 @@ public class WasteReport {
         return id;
     }
 
+    public String getWasteType() {
+        return wasteType;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
     public Long getReporterId() {
         return reporterId;
     }

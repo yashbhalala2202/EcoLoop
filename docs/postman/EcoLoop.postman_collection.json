@@ -879,6 +879,57 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Get report details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report details returns 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const report = pm.response.json();",
+                  "  pm.test('Details include the report and its related data', () => {",
+                  "    pm.expect(report.id).to.be.a('number');",
+                  "    pm.expect(report.imageUrls).to.be.an('array');",
+                  "    pm.expect(report.statusHistory).to.be.an('array');",
+                  "    pm.expect(report.latitude).to.be.a('number');",
+                  "    pm.expect(report.longitude).to.be.a('number');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/{{createdReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "{{createdReportId}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

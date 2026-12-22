@@ -7,9 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
+import java.util.List;
 
 import com.ecoloop.backend.entity.UserProfile;
 import com.ecoloop.backend.entity.ReportImage;
+import com.ecoloop.backend.entity.ReportStatusHistory;
 import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
@@ -18,6 +20,7 @@ import com.ecoloop.backend.repository.WasteReportRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -48,8 +51,12 @@ class WasteReportApiIntegrationTest {
     @Autowired
     private ReportStatusHistoryRepository statusHistoryRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void setUp() {
+        jdbcTemplate.update("DELETE FROM tasks");
         statusHistoryRepository.deleteAll();
         reportImageRepository.deleteAll();
         wasteReportRepository.deleteAll();
@@ -200,6 +207,80 @@ class WasteReportApiIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
+    void getsReportDetailsWithOrderedImagesHistoryAndAssignedCollector() throws Exception {
+        UserProfile citizen = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow();
+        WasteReport report = createReport(citizen.getId(), "OPEN", "Waste beside the park");
+
+        ReportImage firstImage = reportImage(report.getId(), "https://example.test/first.jpg", 0);
+        ReportImage secondImage = reportImage(report.getId(), "https://example.test/second.jpg", 1);
+        reportImageRepository.saveAll(List.of(secondImage, firstImage));
+
+        ReportStatusHistory submitted = new ReportStatusHistory();
+        submitted.setReportId(report.getId());
+        submitted.setChangedByUserId(citizen.getId());
+        submitted.setNewStatus("SUBMITTED");
+        statusHistoryRepository.save(submitted);
+
+        ReportStatusHistory opened = new ReportStatusHistory();
+        opened.setReportId(report.getId());
+        opened.setChangedByUserId(citizen.getId());
+        opened.setPreviousStatus("SUBMITTED");
+        opened.setNewStatus("OPEN");
+        statusHistoryRepository.saveAndFlush(opened);
+
+        UserProfile collector = createUser("collector@example.com", "COLLECTOR", "Ravi Collector");
+        jdbcTemplate.update(
+                "INSERT INTO tasks (report_id, collector_id, status, payout_amount) VALUES (?, ?, ?, ?)",
+                report.getId(),
+                collector.getId(),
+                "ACCEPTED",
+                new java.math.BigDecimal("25.00")
+        );
+
+        mockMvc.perform(get("/api/v1/reports/{reportId}", report.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(report.getId()))
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.latitude").value(23.0225))
+                .andExpect(jsonPath("$.imageUrls.length()").value(2))
+                .andExpect(jsonPath("$.imageUrls[0]").value("https://example.test/first.jpg"))
+                .andExpect(jsonPath("$.statusHistory.length()").value(2))
+                .andExpect(jsonPath("$.statusHistory[0].newStatus").value("SUBMITTED"))
+                .andExpect(jsonPath("$.statusHistory[1].previousStatus").value("SUBMITTED"))
+                .andExpect(jsonPath("$.statusHistory[1].newStatus").value("OPEN"))
+                .andExpect(jsonPath("$.assignedCollector.fullName").value("Ravi Collector"));
+    }
+
+    @Test
+    void deniesOtherCitizensAndReturnsNotFoundForMissingReport() throws Exception {
+        UserProfile owner = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow();
+        WasteReport report = createReport(owner.getId(), "SUBMITTED", "Private report");
+        createUser("other@example.com", "CITIZEN", "Other Citizen");
+
+        mockMvc.perform(get("/api/v1/reports/{reportId}", report.getId())
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("other@example.com").roles("CITIZEN")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/reports/{reportId}", 999999)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("asha@example.com").roles("CITIZEN")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void reportDetailsRequiresCitizenAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/reports/{reportId}", 1))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/reports/{reportId}", 1)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("collector@example.com").roles("COLLECTOR")))
+                .andExpect(status().isForbidden());
+    }
+
     private WasteReport createReport(Long reporterId, String status, String description) {
         WasteReport report = new WasteReport();
         report.setReporterId(reporterId);
@@ -209,6 +290,26 @@ class WasteReportApiIntegrationTest {
         report.setAddress("Ahmedabad");
         report.setDescription(description);
         return wasteReportRepository.saveAndFlush(report);
+    }
+
+    private UserProfile createUser(String email, String role, String fullName) {
+        UserProfile user = new UserProfile();
+        user.setFullName(fullName);
+        user.setEmail(email);
+        user.setPasswordHash("hashed-password");
+        user.setUserRole(role);
+        user.setAccountStatus("ACTIVE");
+        user.setCreatedAt(Instant.now());
+        user.setUpdatedAt(Instant.now());
+        return userProfileRepository.saveAndFlush(user);
+    }
+
+    private ReportImage reportImage(Long reportId, String imageUrl, int sortOrder) {
+        ReportImage image = new ReportImage();
+        image.setReportId(reportId);
+        image.setImageUrl(imageUrl);
+        image.setSortOrder((short) sortOrder);
+        return image;
     }
 
     private String reportRequest(int imageCount) {

@@ -29,6 +29,9 @@ Citizens can view their own report history with
 pages are zero-based, and page sizes are limited to 100. The paginated response
 includes report details, ordered image URLs, and page metadata. The authenticated
 identity determines report ownership; clients cannot request another user's reports.
+`GET /api/v1/reports/{id}` returns the report's location, ordered photo gallery,
+chronological status history, and assigned collector summary to its owner only;
+the collector summary is `null` until a task is accepted.
 See [the local setup guide](../docs/setup.md) for the full flow and
 Cloudinary/geocoding configuration.
 
