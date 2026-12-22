@@ -71,7 +71,7 @@ function LoginPage() {
             type="password"
             value={password}
           />
-          <Button className="w-full" disabled={submitting}>
+          <Button className="w-full" disabled={submitting} type="submit">
             {submitting ? 'Signing in…' : 'Sign in'}
           </Button>
         </form>
