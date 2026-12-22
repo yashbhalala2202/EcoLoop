@@ -52,7 +52,10 @@ function ProfilePage() {
           avatarUrl: data.avatarUrl ?? '',
         }
         setProfile(loadedProfile)
-        setUser(loadedProfile)
+        setUser((currentUser) => ({
+          ...currentUser,
+          ...loadedProfile,
+        }))
       })
       .catch((error) => {
         if (active) {
@@ -99,7 +102,10 @@ function ProfilePage() {
         avatarUrl: updatedProfile.avatarUrl ?? '',
       }
       setProfile(nextProfile)
-      setUser(nextProfile)
+      setUser((currentUser) => ({
+        ...currentUser,
+        ...nextProfile,
+      }))
       setSuccessMessage('Profile saved. Your account menu is up to date.')
     } catch (error) {
       setErrorMessage(getErrorMessage(error))
