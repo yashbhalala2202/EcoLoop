@@ -109,6 +109,14 @@ public class GlobalExceptionHandler {
         return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(InvalidReportStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidReportStatus(
+            InvalidReportStatusException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
     @ExceptionHandler(CloudinaryAssetNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleCloudinaryAssetNotFound(
             CloudinaryAssetNotFoundException exception,

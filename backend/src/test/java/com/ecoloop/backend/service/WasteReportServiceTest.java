@@ -1,6 +1,7 @@
 package com.ecoloop.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -16,7 +17,9 @@ import java.util.Optional;
 import com.ecoloop.backend.dto.CreateWasteReportRequest;
 import com.ecoloop.backend.dto.ReportImageRequest;
 import com.ecoloop.backend.entity.UserProfile;
+import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.exception.InvalidReportImageException;
+import com.ecoloop.backend.exception.InvalidReportStatusException;
 import com.ecoloop.backend.exception.ReportDailyLimitExceededException;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
@@ -28,6 +31,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class WasteReportServiceTest {
@@ -93,6 +99,31 @@ class WasteReportServiceTest {
 
         verify(wasteReportRepository, never()).saveAndFlush(any());
         verifyNoInteractions(reportImageRepository, statusHistoryRepository);
+    }
+
+    @Test
+    void listsOnlyTheRequestedStatusForTheAuthenticatedCitizen() {
+        when(userProfileRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(citizen));
+        WasteReport report = new WasteReport();
+        report.setReporterId(42L);
+        report.setStatus("OPEN");
+        when(wasteReportRepository.findByReporterIdAndStatus(eq(42L), eq("OPEN"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(report), PageRequest.of(0, 20), 1));
+
+        var result = wasteReportService.getMyReports(EMAIL, "open", 0, 20);
+
+        assertThat(result.totalElements()).isEqualTo(1);
+        assertThat(result.content()).hasSize(1);
+        assertThat(result.content().get(0).status()).isEqualTo("OPEN");
+        verify(wasteReportRepository, never()).findByReporterId(eq(42L), any(Pageable.class));
+    }
+
+    @Test
+    void rejectsUnsupportedReportStatus() {
+        when(userProfileRepository.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(citizen));
+
+        assertThatThrownBy(() -> wasteReportService.getMyReports(EMAIL, "UNKNOWN", 0, 20))
+                .isInstanceOf(InvalidReportStatusException.class);
     }
 
     private CreateWasteReportRequest request() {

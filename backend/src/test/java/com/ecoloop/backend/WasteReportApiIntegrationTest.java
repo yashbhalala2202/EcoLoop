@@ -1,6 +1,7 @@
 package com.ecoloop.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -8,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 
 import com.ecoloop.backend.entity.UserProfile;
+import com.ecoloop.backend.entity.ReportImage;
+import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
 import com.ecoloop.backend.repository.UserProfileRepository;
@@ -132,6 +135,80 @@ class WasteReportApiIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(reportRequest(2)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
+    void listsOnlyOwnReportsWithStatusFilterAndPagination() throws Exception {
+        Long citizenId = userProfileRepository.findByEmailIgnoreCase("asha@example.com").orElseThrow().getId();
+        UserProfile anotherCitizen = new UserProfile();
+        anotherCitizen.setFullName("Other Citizen");
+        anotherCitizen.setEmail("other@example.com");
+        anotherCitizen.setPasswordHash("hashed-password");
+        anotherCitizen.setUserRole("CITIZEN");
+        anotherCitizen.setAccountStatus("ACTIVE");
+        anotherCitizen.setCreatedAt(Instant.now());
+        anotherCitizen.setUpdatedAt(Instant.now());
+        anotherCitizen = userProfileRepository.saveAndFlush(anotherCitizen);
+
+        createReport(citizenId, "SUBMITTED", "My submitted report");
+        WasteReport open = createReport(citizenId, "OPEN", "My open report");
+        createReport(anotherCitizen.getId(), "OPEN", "Someone else's report");
+
+        ReportImage image = new ReportImage();
+        image.setReportId(open.getId());
+        image.setImageUrl("https://example.test/report.jpg");
+        image.setSortOrder((short) 0);
+        reportImageRepository.saveAndFlush(image);
+
+        mockMvc.perform(get("/api/v1/reports/my").param("page", "0").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.content[0].imageUrls[0]").value("https://example.test/report.jpg"));
+
+        mockMvc.perform(get("/api/v1/reports/my").param("status", "open"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].status").value("OPEN"))
+                .andExpect(jsonPath("$.content[0].description").value("My open report"));
+    }
+
+    @Test
+    @WithMockUser(username = "asha@example.com", roles = "CITIZEN")
+    void rejectsUnknownStatusAndOutOfRangePageSize() throws Exception {
+        mockMvc.perform(get("/api/v1/reports/my").param("status", "NOT_A_STATUS"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        mockMvc.perform(get("/api/v1/reports/my").param("size", "101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    void myReportsRequiresAuthenticationAndCitizenRole() throws Exception {
+        mockMvc.perform(get("/api/v1/reports/my"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/reports/my")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("collector@example.com").roles("COLLECTOR")))
+                .andExpect(status().isForbidden());
+    }
+
+    private WasteReport createReport(Long reporterId, String status, String description) {
+        WasteReport report = new WasteReport();
+        report.setReporterId(reporterId);
+        report.setLatitude(new java.math.BigDecimal("23.0225000"));
+        report.setLongitude(new java.math.BigDecimal("72.5714000"));
+        report.setStatus(status);
+        report.setAddress("Ahmedabad");
+        report.setDescription(description);
+        return wasteReportRepository.saveAndFlush(report);
     }
 
     private String reportRequest(int imageCount) {

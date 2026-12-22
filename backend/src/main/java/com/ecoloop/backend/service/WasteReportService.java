@@ -4,11 +4,17 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.ecoloop.backend.dto.CreateWasteReportRequest;
+import com.ecoloop.backend.dto.MyWasteReportResponse;
+import com.ecoloop.backend.dto.PagedResponse;
 import com.ecoloop.backend.dto.ReportImageRequest;
 import com.ecoloop.backend.dto.WasteReportResponse;
 import com.ecoloop.backend.entity.ReportImage;
@@ -17,11 +23,15 @@ import com.ecoloop.backend.entity.UserProfile;
 import com.ecoloop.backend.entity.WasteReport;
 import com.ecoloop.backend.exception.ReportDailyLimitExceededException;
 import com.ecoloop.backend.exception.InvalidReportImageException;
+import com.ecoloop.backend.exception.InvalidReportStatusException;
 import com.ecoloop.backend.exception.UserProfileNotFoundException;
 import com.ecoloop.backend.repository.ReportImageRepository;
 import com.ecoloop.backend.repository.ReportStatusHistoryRepository;
 import com.ecoloop.backend.repository.UserProfileRepository;
 import com.ecoloop.backend.repository.WasteReportRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +40,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class WasteReportService {
 
     private static final long DAILY_REPORT_LIMIT = 10;
+    private static final Set<String> REPORT_STATUSES = Set.of(
+            "SUBMITTED",
+            "AI_PROCESSED",
+            "OPEN",
+            "ASSIGNED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "VERIFIED",
+            "CLOSED",
+            "DUPLICATE",
+            "REJECTED",
+            "DISPUTED"
+    );
 
     private final UserProfileRepository userProfileRepository;
     private final WasteReportRepository wasteReportRepository;
@@ -113,6 +136,64 @@ public class WasteReportService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public PagedResponse<MyWasteReportResponse> getMyReports(
+            String authenticatedEmail,
+            String status,
+            int page,
+            int size
+    ) {
+        UserProfile reporter = userProfileRepository.findByEmailIgnoreCase(authenticatedEmail)
+                .orElseThrow(UserProfileNotFoundException::new);
+        if (!"CITIZEN".equals(reporter.getUserRole()) || !"ACTIVE".equals(reporter.getAccountStatus())) {
+            throw new AccessDeniedException("This account cannot view waste reports.");
+        }
+
+        String normalizedStatus = normalizeStatus(status);
+        PageRequest pageRequest = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))
+        );
+        Page<WasteReport> reportPage = normalizedStatus == null
+                ? wasteReportRepository.findByReporterId(reporter.getId(), pageRequest)
+                : wasteReportRepository.findByReporterIdAndStatus(
+                        reporter.getId(),
+                        normalizedStatus,
+                        pageRequest
+                );
+
+        List<Long> reportIds = reportPage.getContent().stream()
+                .map(WasteReport::getId)
+                .toList();
+        Map<Long, List<String>> imageUrlsByReport = reportIds.isEmpty()
+                ? Collections.emptyMap()
+                : reportImageRepository.findByReportIdInOrderByReportIdAscSortOrderAsc(reportIds).stream()
+                        .collect(Collectors.groupingBy(
+                                ReportImage::getReportId,
+                                Collectors.mapping(ReportImage::getImageUrl, Collectors.toList())
+                        ));
+
+        List<MyWasteReportResponse> content = reportPage.getContent().stream()
+                .map(report -> new MyWasteReportResponse(
+                        report.getId(),
+                        report.getStatus(),
+                        report.getAddress(),
+                        report.getDescription(),
+                        imageUrlsByReport.getOrDefault(report.getId(), List.of()),
+                        report.getCreatedAt()
+                ))
+                .toList();
+
+        return new PagedResponse<>(
+                content,
+                reportPage.getNumber(),
+                reportPage.getSize(),
+                reportPage.getTotalElements(),
+                reportPage.getTotalPages()
+        );
+    }
+
     private ReportImage toReportImage(Long reportId, ReportImageRequest request, int sortOrder) {
         ReportImage image = new ReportImage();
         image.setReportId(reportId);
@@ -124,5 +205,16 @@ public class WasteReportService {
 
     private String normalizeOptional(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private String normalizeStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        String normalized = status.trim().toUpperCase(Locale.ROOT);
+        if (!REPORT_STATUSES.contains(normalized)) {
+            throw new InvalidReportStatusException(status);
+        }
+        return normalized;
     }
 }
