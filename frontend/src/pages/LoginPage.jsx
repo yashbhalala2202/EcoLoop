@@ -4,8 +4,14 @@ import Button from '../components/Button'
 import Input from '../components/Input'
 import useAuth from '../hooks/useAuth'
 
+const dashboardByRole = {
+  CITIZEN: '/citizen/dashboard',
+  COLLECTOR: '/collector/dashboard',
+  ADMIN: '/admin/dashboard',
+}
+
 function dashboardPath(role) {
-  return role === 'COLLECTOR' ? '/collector/dashboard' : '/citizen/dashboard'
+  return dashboardByRole[role] ?? '/401'
 }
 
 function LoginPage() {
@@ -43,7 +49,7 @@ function LoginPage() {
       <section className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <p className="eyebrow">Welcome back</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">Sign in to EcoLoop</h1>
-        <p className="muted-copy mt-3 text-sm">Use your citizen or collector account.</p>
+        <p className="muted-copy mt-3 text-sm">Use your EcoLoop account.</p>
         {location.state?.notice && (
           <p className="mt-5 rounded-xl bg-eco-50 p-3 text-sm text-eco-700" role="status">
             {location.state.notice}
